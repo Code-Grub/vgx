@@ -1,0 +1,5 @@
+// f_layout: color, TEXCOORD0 and a 4-component TEXCOORD2 together.
+float4 main(float4 c : COLOR, float2 t0 : TEXCOORD0, float4 t2 : TEXCOORD2) : COLOR
+{
+	return float4(t0.x, t2.x, c.y * 0.5 + t2.z * 0.5, t2.w);
+}

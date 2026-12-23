@@ -1,0 +1,13 @@
+// vcg M4 test pack: tests on each lane of a 4-lane internal register
+// against 0.5 (chan_cc 0 to 3; run 18's VCG ALPHA was the first test of
+// lane w, and the first to fail).
+float4 main(float2 uv : TEXCOORD0, float4 c : COLOR) : COLOR
+{
+	float4 v = c * float4(uv, uv.yx);
+	float4 r;
+	r.x = v.x < 0.5 ? 1.0 : 0.25;
+	r.y = v.y >= 0.5 ? 0.75 : 0.125;
+	r.z = v.z > 0.5 ? 0.625 : 0.0;
+	r.w = v.w <= 0.5 ? 1.0 : 0.5;
+	return r;
+}

@@ -1,0 +1,14 @@
+; vita2d's clear_f written from scratch in gxptool short form.
+.shader fragment
+.gxp 1.4
+.const_reserve 2
+
+.uniform uClearColor 4
+
+.secondary
+	; once per draw: convert the f32 colour to f16 in place
+	pack.f16.f32 uClearColor.xyzw, (uClearColor, uClearColor+2).xyzw skipinv end
+
+.primary
+	phas imm wait_cond=7
+	mov.f16 out.xz, uClearColor.xyzw skipinv

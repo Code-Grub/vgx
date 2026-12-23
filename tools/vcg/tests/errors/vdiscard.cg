@@ -1,0 +1,7 @@
+// expect: discard is only allowed in fragment shaders
+void main(float4 aPosition, out float4 vPosition : POSITION)
+{
+	if (aPosition.x > 0.0)
+		discard;
+	vPosition = aPosition;
+}

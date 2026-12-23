@@ -1,0 +1,5 @@
+// expect: mul() takes a matrix and a vector
+void main(float4 p, uniform float4x4 a, uniform float4x4 b, out float4 o : POSITION)
+{
+	o = mul(a, mul(b, a));
+}

@@ -1,0 +1,5 @@
+// expect: unknown name
+float4 main(float4 c : COLOR) : COLOR
+{
+	return c * gain;
+}

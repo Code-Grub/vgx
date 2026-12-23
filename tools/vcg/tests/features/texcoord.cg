@@ -1,0 +1,8 @@
+// An iterated texcoord used as a value, negation and a scalar uniform.
+float4 main(float2 uv : TEXCOORD1, uniform float uScale) : COLOR
+{
+	float4 c = float4(uv, 0.0, 1.0);
+	c.xy = c.xy * uScale;
+	c.z = -c.x + 1.0;
+	return c;
+}

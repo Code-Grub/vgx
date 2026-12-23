@@ -1,0 +1,48 @@
+; t_test_f.gxasm: vgx shader test pack, tst (group 9) sets p0 from in.a vs 0.5 (ClassiCube alpha test line), then p0 mov picks sa4 over sa0
+; Built from vita2d's color_f header (GXP 1.4, one f32 color input in pa0..pa3,
+; half4 output in pa0). Keeps color_f's GUIDs unless the test says otherwise.
+; Assemble: gxptool asm t_test_f.gxasm t_test_f.gxp
+
+.major_version                1
+.minor_version                4
+.sdk_version                  0
+.binary_guid                  0x989d839a
+.source_guid                  0x27145a
+.program_flags                0x1001
+.buffer_flags                 0
+.texunit_flags[0]             0
+.texunit_flags[1]             0
+.primary_reg_count            4
+.secondary_reg_count          8
+.temp_reg_count1              0
+.temp_reg_count2              0
+.primary_phase_count          1
+.scratch_buffer_count         0
+.thread_buffer_count          0
+.literal_buffer_count         0
+.data_buffer_count            8
+.texture_buffer_count         0
+.default_uniform_buffer_count 0
+.unk_0x6c                     0
+
+.fragment_varyings unk0=0 output_reg=0 output_type=1 output_comps=4 texture_count=0
+.input input_word=0x0ed0a00f texture_index=0 iterator_bits=0x30 sampler_bits=0x0
+
+.literal offset=0 data=0x3f400000	; sa0 = A
+.literal offset=1 data=0x3e800000	; sa1 = 
+.literal offset=2 data=0x3e800000	; sa2 = 
+.literal offset=3 data=0x3f800000	; sa3 = 
+.literal offset=4 data=0x3e800000	; sa4 = B
+.literal offset=5 data=0x3f400000	; sa5 = 
+.literal offset=6 data=0x3e800000	; sa6 = 
+.literal offset=7 data=0x3f800000	; sa7 = 
+.container index=19 src_offset=0 base_sa_offset=0 size_in_f32=8	; constant block
+
+.primary
+	phas imm wait_cond=7
+	nop nosched	; keeps i0-i3 safe across the next gap (phas can't carry nosched; hardware run 6)
+	pack.f32.f32 i0.xyzw, (sa0, sa2).xyzw skipinv nosched
+	pack.f32.f32 i1.xyzw, (sa4, sa6).xyzw skipinv nosched
+	tst.sub.f32 p0, pa2, c12 skipinv dest_ext s2vscomp sign_test=1 zero_test=2 crcomb_and chan_cc=1 dest_bank=1
+	p0 mov.f32 i0.xyzw, i1.xyzw skipinv nosched
+	pack.f16.f32 pa0.xyzw, (i0, #0).xyzw skipinv

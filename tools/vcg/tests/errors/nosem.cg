@@ -1,0 +1,5 @@
+// expect: needs a semantic
+float4 main(float4 c) : COLOR
+{
+	return c;
+}

@@ -1,0 +1,14 @@
+// ClassiCube's Vita offset_v (testdata/classicube, BSD 3-clause), written
+// as Cg (vcg test target). Bit 2 of the program flags is set in the file;
+// its meaning is unknown, so it is copied.
+#pragma gxs .sdk_version 0x300
+#pragma gxs .unk_0x6c 0x33a90
+#pragma gxs .program_flags 0x190004
+
+void main(float3 in_pos, float4 in_col, float2 in_tex, uniform float4x4 mvp_matrix, uniform float2 tex_offset,
+          out float4 out_pos : POSITION, out float4 out_col : COLOR, out float2 out_tex : TEXCOORD0)
+{
+	out_pos = mul(mvp_matrix, float4(in_pos, 1.0));
+	out_col = in_col;
+	out_tex = in_tex + tex_offset;
+}

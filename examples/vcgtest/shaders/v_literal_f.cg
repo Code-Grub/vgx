@@ -1,0 +1,5 @@
+// Constants that are not 0, 1, 2 or 0.5 become literals in the constant block.
+float4 main(float4 vColor : COLOR) : COLOR
+{
+	return vColor * float4(0.25, 0.75, 1.5, 1.0) + 0.125;
+}

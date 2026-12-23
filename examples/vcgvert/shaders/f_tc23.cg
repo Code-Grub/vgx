@@ -1,0 +1,5 @@
+// f_tc23: TEXCOORD2 and TEXCOORD3 (2 components each).
+float4 main(float2 a : TEXCOORD2, float2 b : TEXCOORD3) : COLOR
+{
+	return float4(a, b);
+}

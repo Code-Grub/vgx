@@ -1,0 +1,13 @@
+// x_layout_v: outputs in an order and with gaps the rebuilt shaders don't
+// have: color, texcoord0 (2), texcoord2 (4, texcoord1 skipped) and a point
+// size last.
+void main(float3 aPosition, float4 aColor, float2 aTexcoord, uniform float4x4 wvp,
+          out float4 vPosition : POSITION, out float4 vColor : COLOR, out float2 vT0 : TEXCOORD0,
+          out float4 vT2 : TEXCOORD2, out float pSize : PSIZE)
+{
+	vPosition = mul(float4(aPosition, 1.0), wvp);
+	vColor = aColor;
+	vT0 = aTexcoord;
+	vT2 = float4(aTexcoord.yx, aColor.x, 0.25);
+	pSize = 1.0;
+}

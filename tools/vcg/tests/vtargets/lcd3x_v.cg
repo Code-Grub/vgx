@@ -1,0 +1,20 @@
+// vita-shader-collection's lcd3x_v (Gigaherz, public domain), written as
+// Cg (vcg test target).
+#pragma gxs .sdk_version 0x310
+#pragma gxs .unk_0x6c 0x33cc0
+
+struct input
+{
+	float2 video_size;
+	float2 texture_size;
+	float2 output_size;
+	float frame_count;
+};
+
+void main(float4 aPosition, float2 aTexcoord, uniform float4x4 wvp, uniform input IN,
+          out float4 vPosition : POSITION, out float2 vTexcoord : TEXCOORD0, out float2 omega : TEXCOORD1)
+{
+	vPosition = mul(aPosition, wvp);
+	vTexcoord = aTexcoord;
+	omega = 3.141592654 * 2 * IN.texture_size;
+}

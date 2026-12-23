@@ -1,0 +1,10 @@
+// ClassiCube's Vita textured_linear_f (BSD 3-clause, tools/gxptool/testdata/classicube),
+// written as Cg from the disassembly (vcg milestone 4 target).
+float4 main(float4 vWPos : WPOS, float2 vTexcoord : TEXCOORD0, float4 vColor : COLOR, uniform sampler2D tex, uniform float4 fog_state) : COLOR
+{
+	float4 c = tex2D(tex, vTexcoord) * vColor;
+	float depth = 1.0 / vWPos.w;
+	float f = saturate(1.0 - depth * fog_state.w);
+	c.rgb = lerp(fog_state.rgb, c.rgb, f);
+	return c;
+}

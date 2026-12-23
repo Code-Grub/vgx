@@ -1,0 +1,8 @@
+// M4: tex2D at computed coordinates (smp2d into r registers)
+float4 main(float2 uv : TEXCOORD0, float4 c : COLOR, uniform sampler2D tex, uniform float4 off) : COLOR
+{
+	float4 a = tex2D(tex, uv + off.xy);
+	float4 b = tex2D(tex, uv * 0.5);
+	float4 d = tex2D(tex, uv);
+	return (a + b) * 0.5 * c + d * off.z;
+}

@@ -1,0 +1,59 @@
+; Must be refused: hardware run 21 probe 24, whose phase entry table starts
+; phase 2 one instruction before the second phas (it crashed the GPU).
+; From ClassiCube's Sony-compiled textured_alpha_none_f.gxp (BSD 3-clause).
+; textured_alpha_none_f.gxp, disassembled by gxptool
+; fragment program. Offsets, counts and size are computed when assembling.
+
+.major_version                1
+.minor_version                5
+.sdk_version                  0x300	; named only: 0 in all samples
+.binary_guid                  0	; UNKNOWN: likely a hash; how it is made and whether libgxm checks it is unknown (sgxl never reads it)
+.source_guid                  0	; UNKNOWN: likely a hash of the source; unknown
+.program_flags                0x181809	; named only: bit 0 = fragment is confirmed; other bits see below
+.buffer_flags                 0	; named only: 2 bits per buffer per Vita3K; 0x10000000 (buffer 14 = default uniforms, mode 1) whenever uniforms exist, 0 otherwise
+.texunit_flags[0]             1	; named only: 4 bits per texture unit per Vita3K; 1 on both texture fragment samples (non-dependent read fits)
+.texunit_flags[1]             0	; named only
+.primary_reg_count            8	; named only: PA registers
+.secondary_reg_count          3	; named only: SA registers
+.temp_reg_count1              0	; named only
+.temp_reg_count2              0	; named only: temps for programmable blending phase
+.primary_phase_count          2	; named only
+.scratch_buffer_count         0	; named only
+.thread_buffer_count          0	; named only
+.literal_buffer_count         0	; named only: 0 in all samples; nonzero is rejected for now
+.data_buffer_count            3	; named only: 2 in all samples; container 19 is also 2 f32 wide in all
+.texture_buffer_count         0	; named only
+.default_uniform_buffer_count 0	; named only: in 32-bit words (sgxl: bytes = count * 4); matches container 14's size_in_f32 in samples
+.unk_0x6c                     0x33a90	; UNKNOWN: Vita3K: compiler_version; equals default_uniform_buffer_count in all samples; sgxl never reads it
+
+.header_extra b8 00 00 00
+
+.fragment_varyings unk0=0 output_reg=0 output_type=1 output_comps=4 texture_count=1
+.input input_word=0x0ed0a900 texture_index=0 iterator_bits=0xf0 sampler_bits=0x30
+
+.literal offset=1 data=0x00000000
+.literal offset=2 data=0x00000001
+.literal offset=0 data=0x0000e000
+.container index=19 src_offset=0 base_sa_offset=0 size_in_f32=3	; constant block
+
+.param "tex" category=sampler type=f32 components=4 container=0 semantic=1 semantic_index=0 array_size=1 resource_index=0
+
+.code_gap 00 00 00 00 0b 00 00 00
+
+.texture_query 01 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+
+.primary
+	phas imm wait_cond=1
+	nop nosched
+	pack.f32.f32 i0.xyzw, (pa4, pa6).xyzw skipinv nosched
+	mul.f32 i0.xyzw, pa0.xyzw, i0.xyzw skipinv nosched
+	mov.f32 pa4.xy, i0.xyzw skipinv nosched
+	mov.f32 pa6.xy, i0.zwzw skipinv nosched                                         ; fa440100 00000000
+	tst.sub.f32 p0, i0, c12 skipinv u54=1 dest_ext s2vscomp sign_test=1 zero_test=2 crcomb_and chan_cc=3 dest_bank=1
+	sop2m.add.add pa0.y, sa2, #0 mod1 skipinv                    ; 91811002 e0000100
+	!p0 or.u32 pa0, sa1, #0x0 skipinv                            ; 5581000a e0000080
+	tst.fpsub.u8 p1, pa0, sa1 skipinv dest_ext zero_test=1 crcomb_and dest_bank=1 ; 48880185 b00a0001
+	!p1 kill                                                     ; f9300406 f0000000
+	nop u51_44=0x40                                              ; f8040140 00000000
+	phas imm wait_cond=7                                         ; fa440700 00000000
+	pack.f16.f32 pa0.xyzw, (pa4, pa6).xyzw skipinv               ; 40800d7e a0198206

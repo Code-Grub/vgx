@@ -1,0 +1,9 @@
+// x_math_v: reciprocal, division, dot and frac, from uniforms and from an
+// attribute.
+void main(float3 aPosition, float4 aColor, uniform float4x4 wvp, uniform float4 uA, uniform float4 uB,
+          out float4 vPosition : POSITION, out float4 vColor : COLOR, out float2 vT0 : TEXCOORD0)
+{
+	vPosition = mul(float4(aPosition, 1.0), wvp);
+	vColor = float4(1.0 / uA.x, uA.y / uA.z, dot(uA, uB), frac(uB.w * 3.0));
+	vT0 = float2(1.0 / aColor.x, aColor.y / aColor.z);
+}

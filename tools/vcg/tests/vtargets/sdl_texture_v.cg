@@ -1,0 +1,9 @@
+// SDL's Vita texture_v (testdata/sdl, zlib), written as Cg (vcg test
+// target). As SDL's color_v: z 0.5, w 1.
+void main(float2 aPosition, float2 aTexcoord, float4 aColor, uniform float4x4 wvp,
+          out float4 vPosition : POSITION, out float4 vColor : COLOR, out float2 vTexcoord : TEXCOORD0)
+{
+	vPosition = mul(float4(aPosition, 0.5, 1.0), wvp);
+	vTexcoord = aTexcoord;
+	vColor = aColor;
+}

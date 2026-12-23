@@ -1,0 +1,12 @@
+// M4: normalize, reflect, length, distance, exp, log, exp2, log2, pow, sqrt, smoothstep, cross, ceil, abs
+float4 main(float4 a : TEXCOORD0, float4 b : TEXCOORD1, uniform float4 u) : COLOR
+{
+	float3 n = normalize(a.xyz);
+	float3 r = reflect(n, normalize(b.xyz));
+	float l = length(b.xy) + distance(a.xy, b.xy);
+	float e = exp(a.w) + log(abs(b.w) + 1.0) + exp2(u.x) + log2(u.y + 2.0);
+	float p = pow(saturate(a.x), 3.5) + sqrt(abs(u.z));
+	float s = smoothstep(0.1, 0.9, a.y);
+	float3 x = cross(n, r);
+	return float4(r.x + x.y, l * 0.25, e * 0.1 + p, s + ceil(b.z));
+}

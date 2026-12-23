@@ -1,0 +1,5 @@
+// expect: vertex shaders can't read textures here
+void main(float4 p, uniform sampler2D s, out float4 o : POSITION)
+{
+	o = p;
+}

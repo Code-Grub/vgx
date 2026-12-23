@@ -1,0 +1,7 @@
+// More values live at once than i0-i2 hold: some go to r registers (M4).
+float4 main(float4 c : COLOR, float4 t0 : TEXCOORD0, float4 t1 : TEXCOORD1, float4 t2 : TEXCOORD2,
+            float4 t3 : TEXCOORD3, uniform float4 u) : COLOR
+{
+	float4 a = c * u, b = t0 * u, d = t1 * u, e = t2 * u, f = t3 * u;
+	return a * b * d * e * f + a + b + d + e;
+}

@@ -1,0 +1,7 @@
+// fragment shaders get the new built-ins too: dot, division by a uniform
+// (rcp), frac and floor
+float4 main(float2 uv : TEXCOORD0, float4 c : COLOR, uniform float4 k) : COLOR
+{
+	float d = dot(c.xyz, k.xyz);
+	return float4(frac(uv * 4.0), floor(d), c.w / k.w);
+}

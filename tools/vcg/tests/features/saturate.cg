@@ -1,0 +1,9 @@
+// saturate, clamp, min and max. The values are picked so each step shows
+// in the result: without max(x, 0) green drops, without min(x, 1) red
+// rises, without the clamps blue and alpha change.
+float4 main(float4 vColor : COLOR, uniform float4 uScale, uniform float4 uLo) : COLOR
+{
+	float4 c = saturate(vColor * uScale) * 0.5 + 0.25;
+	c.a = vColor.a * 2.0;
+	return clamp(c, uLo, 0.9);
+}

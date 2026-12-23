@@ -1,0 +1,6 @@
+// half and fixed are accepted and computed as float in M1.
+half4 main(half4 vColor : COLOR, uniform half4 uTint) : COLOR
+{
+	fixed4 t = uTint;
+	return vColor * t + vColor;
+}

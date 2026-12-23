@@ -1,0 +1,20 @@
+// Macros, #if, a const global, a helper function (inlined) and -= / *=.
+#define GAIN 2.0
+#if defined(GAIN) && 1
+static const float4 kBias = float4(0.5, 0.5, 0.5, 0.0);
+#else
+#error GAIN missing
+#endif
+
+float4 brighten(float4 c, float4 tint)
+{
+	float4 r = c * tint;
+	r *= GAIN;
+	r -= kBias;
+	return r;
+}
+
+float4 main(float4 vColor : COLOR, uniform float4 uTint) : COLOR
+{
+	return brighten(vColor, uTint);
+}

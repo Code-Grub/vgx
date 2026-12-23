@@ -1,0 +1,12 @@
+// M4: comparisons, ?:, &&, ||, !, step
+float4 main(float4 a : TEXCOORD0, float4 b : TEXCOORD1, uniform float4 u) : COLOR
+{
+	float4 r = float4(0, 0, 0, 1);
+	r.x = a.x < b.x ? 1.0 : 0.25;
+	r.y = (a.y <= b.y) ? a.z : b.z;
+	r.z = (a.z == 0.5 || b.w != u.x) ? u.y : u.z;
+	if (!(a.w >= 0.0) && b.x > 0.5)
+		r.w = 0.0;
+	r.xy += step(a.zw, b.zw);
+	return r;
+}

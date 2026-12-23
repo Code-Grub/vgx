@@ -1,0 +1,50 @@
+; t_mad_f.gxasm: vgx shader test pack, mad (group 3) and mad2 (group 0): xyz = in * sa4 + sa0, w = in.w * sa8 + sa9
+; Built from vita2d's color_f header (GXP 1.4, one f32 color input in pa0..pa3,
+; half4 output in pa0). Keeps color_f's GUIDs unless the test says otherwise.
+; Assemble: gxptool asm t_mad_f.gxasm t_mad_f.gxp
+
+.major_version                1
+.minor_version                4
+.sdk_version                  0
+.binary_guid                  0x989d839a
+.source_guid                  0x27145a
+.program_flags                0x1001
+.buffer_flags                 0
+.texunit_flags[0]             0
+.texunit_flags[1]             0
+.primary_reg_count            4
+.secondary_reg_count          10
+.temp_reg_count1              0
+.temp_reg_count2              0
+.primary_phase_count          1
+.scratch_buffer_count         0
+.thread_buffer_count          0
+.literal_buffer_count         0
+.data_buffer_count            10
+.texture_buffer_count         0
+.default_uniform_buffer_count 0
+.unk_0x6c                     0
+
+.fragment_varyings unk0=0 output_reg=0 output_type=1 output_comps=4 texture_count=0
+.input input_word=0x0ed0a00f texture_index=0 iterator_bits=0x30 sampler_bits=0x0
+
+.literal offset=0 data=0x3e800000	; sa0 = 0.25
+.literal offset=1 data=0xbf000000	; sa1 = -0.5
+.literal offset=2 data=0x3f000000	; sa2 = 0.5
+.literal offset=3 data=0x0	; sa3 = 0
+.literal offset=4 data=0x3f000000	; sa4 = 0.5
+.literal offset=5 data=0x40000000	; sa5 = 2
+.literal offset=6 data=0x3e800000	; sa6 = 0.25
+.literal offset=7 data=0x0	; sa7 = 0
+.literal offset=8 data=0x3f000000	; sa8 = 0.5
+.literal offset=9 data=0x3e000000	; sa9 = 0.125
+.container index=19 src_offset=0 base_sa_offset=0 size_in_f32=10	; constant block
+
+.primary
+	phas imm wait_cond=7
+	nop nosched	; keeps i0-i3 safe across the next gap (phas can't carry nosched; hardware run 6)
+	pack.f32.f32 i1.xyzw, (pa0, pa2).xyzw skipinv nosched
+	pack.f32.f32 i2.xyzw, (sa0, sa2).xyzw skipinv nosched
+	mad.f32 i0.xyzw, i1.xyzw, sa4.xyzw, i2.xyzw skipinv rpt_mode=3 nosched
+	mad2.f32 i0.w, i1.wwww, sa8.xxxx, sa8.yyyy skipinv nosched
+	pack.f16.f32 pa0.xyzw, (i0, #0).xyzw skipinv

@@ -1,0 +1,32 @@
+// vita-shader-collection's xbr_2x_fast_v (Hyllian / Jararaca, MIT, see
+// testdata/vita-shader-collection/SOURCES.md), written as Cg (vcg test
+// target).
+#pragma gxs .sdk_version 0x310
+#pragma gxs .unk_0x6c 0x33cc0
+
+struct input
+{
+	float2 video_size;
+	float2 texture_size;
+	float2 output_size;
+};
+
+struct out_vertex {
+	float4 position : POSITION;
+	float2 texCoord : TEXCOORD0;
+	float4 t1 : TEXCOORD1;
+	float4 t2 : TEXCOORD2;
+	float4 t3 : TEXCOORD3;
+};
+
+void main(float4 aPosition, float2 aTexcoord, uniform input IN, uniform float4x4 wvp, out out_vertex OUT)
+{
+	OUT.position = mul(aPosition, wvp);
+	float2 ps = float2(1.0 / IN.texture_size.x, 1.0 / IN.texture_size.y);
+	float dx = ps.x;
+	float dy = ps.y;
+	OUT.texCoord = aTexcoord;
+	OUT.t1 = aTexcoord.xxxy + float4(-dx, 0, dx, -dy);
+	OUT.t2 = aTexcoord.xxxy + float4(-dx, 0, dx, 0);
+	OUT.t3 = aTexcoord.xxxy + float4(-dx, 0, dx, dy);
+}

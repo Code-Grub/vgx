@@ -1,0 +1,76 @@
+; t_kill_f.gxasm: vgx shader test pack, kill (discard, group 31) and which
+; way its predicate reads.
+; Built from ClassiCube's colored_alpha_none_f.gxp (BSD 3-clause, see
+; tools/gxptool/testdata/classicube): its alpha test (tst on in.a into p0,
+; then r0 and a second tst into p1, then "!p1 kill") is kept word for word.
+; Added: before the kill, the output color is set to A, then a predicated
+; "p1" move (group 10, full 3-bit predicate) overwrites it with B. A pixel
+; that survives therefore shows A where p1 was false and B where p1 was true.
+; Hardware run 1 (2026-12-22): survivors showed B, so kill value 2 fires
+; when p1 is false and is written "!p1 kill" (the wiki's naming). The binary
+; is the same as in run 1; only gxptool's name for the predicate changed.
+;   survivor shows B -> kill value 2 = !p1, as gxptool now writes it (pass)
+;   survivor shows A -> kill value 2 = p1 (fail: gxptool's naming is wrong)
+; Assemble: gxptool asm t_kill_f.gxasm t_kill_f.gxp
+
+.major_version                1
+.minor_version                5
+.sdk_version                  0x300
+.binary_guid                  0
+.source_guid                  0
+.program_flags                0x181009
+.buffer_flags                 0
+.texunit_flags[0]             0
+.texunit_flags[1]             0
+.primary_reg_count            4
+.secondary_reg_count          11
+.temp_reg_count1              1
+.temp_reg_count2              0
+.primary_phase_count          2
+.scratch_buffer_count         0
+.thread_buffer_count          0
+.literal_buffer_count         0
+.data_buffer_count            11
+.texture_buffer_count         0
+.default_uniform_buffer_count 0
+.unk_0x6c                     0x33a90
+
+.header_extra 00 00 00 00
+
+.fragment_varyings unk0=0 output_reg=0 output_type=1 output_comps=4 texture_count=0
+.input input_word=0x0ed0a00f texture_index=0 iterator_bits=0x30 sampler_bits=0x0
+
+.literal offset=1 data=0x00000000	; sa1 = 0 (ClassiCube)
+.literal offset=2 data=0x00000001	; sa2 = 1 (ClassiCube)
+.literal offset=0 data=0x0000e000	; sa0 (ClassiCube)
+.literal offset=3 data=0x3f400000	; sa3..sa6 = A
+.literal offset=4 data=0x3e800000
+.literal offset=5 data=0x3e800000
+.literal offset=6 data=0x3f800000
+.literal offset=7 data=0x3e800000	; sa7..sa10 = B
+.literal offset=8 data=0x3f400000
+.literal offset=9 data=0x3e800000
+.literal offset=10 data=0x3f800000
+.container index=19 src_offset=0 base_sa_offset=0 size_in_f32=11	; constant block
+
+; phase entry table: phase 2 starts at instruction 15
+.code_gap 00 00 00 00 0f 00 00 00
+
+.primary
+	phas imm wait_cond=1
+	tst.sub.f32 p0, pa2, c12 skipinv dest_ext s2vscomp sign_test=1 zero_test=2 crcomb_and chan_cc=1 dest_bank=1
+	sop2m.add.add r0.y, sa2, #0 mod1 skipinv
+	!p0 or.u32 r0, sa1, #0x0 skipinv
+	tst.fpsub.u8 p1, r0, sa1 skipinv dest_ext zero_test=1 crcomb_and dest_bank=1
+	or.u32 pa0, sa3, #0x0 skipinv
+	or.u32 pa1, sa4, #0x0 skipinv
+	or.u32 pa2, sa5, #0x0 skipinv
+	or.u32 pa3, sa6, #0x0 skipinv
+	p1 or.u32 pa0, sa7, #0x0 skipinv
+	p1 or.u32 pa1, sa8, #0x0 skipinv
+	p1 or.u32 pa2, sa9, #0x0 skipinv
+	p1 or.u32 pa3, sa10, #0x0 skipinv
+	!p1 kill
+	nop u51_44=0x40
+	phas imm wait_cond=7
+	pack.f16.f32 pa0.xyzw, (pa0, pa2).xyzw skipinv

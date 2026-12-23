@@ -1,0 +1,5 @@
+// f_tc3: a 4-component TEXCOORD3 as it arrives.
+float4 main(float4 a : TEXCOORD3) : COLOR
+{
+	return a;
+}

@@ -1,0 +1,8 @@
+// expect: a vector index must be a constant from 0 to 3
+float4 main(float4 c : COLOR) : COLOR
+{
+	float r = 0.0;
+	for (int i = 0; i < 5; i++)
+		r += c[i];
+	return float4(r, r, r, 1.0);
+}

@@ -1,0 +1,8 @@
+// x_mulmv_v: mul(matrix, vector) both ways: dp4 for the position, and the
+// general form for a texcoord built from a 2-component attribute.
+void main(float3 aPosition, float2 aTexcoord, uniform float4x4 wvp, uniform float4x4 tm,
+          out float4 vPosition : POSITION, out float2 vT0 : TEXCOORD0)
+{
+	vPosition = mul(wvp, float4(aPosition, 1.0));
+	vT0 = mul(tm, float4(aTexcoord, 0.0, 1.0)).xy;
+}

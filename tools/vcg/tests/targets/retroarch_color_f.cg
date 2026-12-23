@@ -1,0 +1,8 @@
+// RetroArch Vita's color_f (an older vita2d build, GXP 1.4 without the
+// 2-word constant reserve), written as Cg (vcg test target).
+#pragma gxs .gxp 1.4
+
+float4 main(float4 vColor : COLOR) : COLOR
+{
+	return vColor;
+}

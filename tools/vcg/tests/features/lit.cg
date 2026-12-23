@@ -1,0 +1,14 @@
+// M4: per-pixel diffuse and specular lighting
+float4 main(float4 vNormal : TEXCOORD0, float4 vLight : TEXCOORD1, float4 vView : TEXCOORD2,
+            float4 vColor : COLOR, uniform float4 uLightColor, uniform float uShininess) : COLOR
+{
+	float3 N = normalize(vNormal.xyz);
+	float3 L = normalize(vLight.xyz);
+	float3 V = normalize(vView.xyz);
+	float3 H = normalize(L + V);
+	float diff = max(dot(N, L), 0.0);
+	float spec = pow(max(dot(N, H), 0.0), uShininess * 32.0);
+	if (diff <= 0.0)
+		spec = 0.0;
+	return float4(vColor.rgb * diff * uLightColor.rgb + spec, vColor.a);
+}

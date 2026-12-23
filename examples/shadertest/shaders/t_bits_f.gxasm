@@ -1,0 +1,45 @@
+; t_bits_f.gxasm: vgx shader test pack, shl, shr, and, xor (groups 10-13) build float bit patterns: (0.5, 0.25, 0.75, 0.125)
+; Built from vita2d's color_f header (GXP 1.4, one f32 color input in pa0..pa3,
+; half4 output in pa0). Keeps color_f's GUIDs unless the test says otherwise.
+; Assemble: gxptool asm t_bits_f.gxasm t_bits_f.gxp
+
+.major_version                1
+.minor_version                4
+.sdk_version                  0
+.binary_guid                  0x989d839a
+.source_guid                  0x27145a
+.program_flags                0x1001
+.buffer_flags                 0
+.texunit_flags[0]             0
+.texunit_flags[1]             0
+.primary_reg_count            8
+.secondary_reg_count          6
+.temp_reg_count1              0
+.temp_reg_count2              0
+.primary_phase_count          1
+.scratch_buffer_count         0
+.thread_buffer_count          0
+.literal_buffer_count         0
+.data_buffer_count            6
+.texture_buffer_count         0
+.default_uniform_buffer_count 0
+.unk_0x6c                     0
+
+.fragment_varyings unk0=0 output_reg=0 output_type=1 output_comps=4 texture_count=0
+.input input_word=0x0ed0a00f texture_index=0 iterator_bits=0x30 sampler_bits=0x0
+
+.literal offset=0 data=0x1f800000	; sa0 = 0.5 >> 1
+.literal offset=1 data=0x7d000000	; sa1 = 0.25 << 1
+.literal offset=2 data=0x3f40ffff	; sa2 = 
+.literal offset=3 data=0x7fff0000	; sa3 = 
+.literal offset=4 data=0x3e800000	; sa4 = 0.25
+.literal offset=5 data=0x800000	; sa5 = 
+.container index=19 src_offset=0 base_sa_offset=0 size_in_f32=6	; constant block
+
+.primary
+	phas imm wait_cond=7
+	shl.u32 pa4, sa0, #0x1 skipinv nosched
+	shr.u32 pa5, sa1, #0x1 skipinv nosched
+	and.u32 pa6, sa2, sa3 skipinv nosched
+	xor.u32 pa7, sa4, sa5 skipinv nosched
+	pack.f16.f32 pa0.xyzw, (pa4, pa6).xyzw skipinv

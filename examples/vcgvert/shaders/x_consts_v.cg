@@ -1,0 +1,9 @@
+// x_consts_v: outputs written from constants only (0, 1, 0.5 from the
+// constant table, other values from literals).
+void main(float3 aPosition, uniform float4x4 wvp,
+          out float4 vPosition : POSITION, out float4 vColor : COLOR, out float2 vT0 : TEXCOORD0)
+{
+	vPosition = mul(float4(aPosition, 1.0), wvp);
+	vColor = float4(0.0, 1.0, 0.5, 0.25);
+	vT0 = float2(0.75, 0.125);
+}

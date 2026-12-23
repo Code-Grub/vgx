@@ -1,0 +1,14 @@
+// RetroArch's Vita texture_tint_v (testdata/retroarch-vita, MIT), written
+// as Cg (vcg test target). Sony's file moves the color and the texcoord
+// with smlsi repeats, which the evaluator does not model, so this one is
+// checked against the Cg source only.
+#pragma gxs .sdk_version 0x310
+#pragma gxs .unk_0x6c 0x33cc0
+
+void main(float3 aPosition, float2 aTexcoord, float4 aColor, uniform float4x4 wvp,
+          out float4 vPosition : POSITION, out float4 vColor : COLOR, out float2 vTexcoord : TEXCOORD0)
+{
+	vPosition = mul(float4(aPosition, 1.0), wvp);
+	vColor = aColor;
+	vTexcoord = aTexcoord;
+}

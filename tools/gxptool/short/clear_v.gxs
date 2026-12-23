@@ -1,0 +1,17 @@
+; vita2d's clear_v written from scratch in gxptool short form.
+; gxptool asm clear_v.gxs clear_v.gxp  (or: gxptool expand clear_v.gxs)
+.shader vertex
+.gxp 1.4
+.vertex_varyings_size 28        ; vita2d's GXP 1.4 vertex block
+.const_reserve 2                ; vita2d's compiler reserves 2 constant words (meaning unknown)
+
+.attribute aPosition 2
+.output position
+
+.primary
+	phas imm wait_cond=7
+	nop nosched
+	mul.f32 i0.xyzw, aPosition.xy11, c1.yyyy skipinv nosched
+	mov.f32 position.xy, i0.xyzw skipinv
+	mov.f32 position+2.xy, i0.zwzw skipinv
+	spec u58_55=6 category=2 u51_0=0x75000a0200000

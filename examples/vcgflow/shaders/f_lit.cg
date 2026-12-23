@@ -1,0 +1,19 @@
+// vcg M4 test pack: per-pixel diffuse and specular lighting of a sphere
+// (normal worked out from the texcoord; pixels off the sphere discarded).
+float4 main(float2 uv : TEXCOORD0, float4 vColor : COLOR, uniform float4 uLightDir,
+            uniform float4 uLightColor, uniform float uShininess) : COLOR
+{
+	float2 p = uv * 2.0 - 1.0;
+	float r2 = dot(p, p);
+	if (r2 > 1.0)
+		discard;
+	float3 N = normalize(float3(p, sqrt(1.0 - r2)));
+	float3 L = normalize(uLightDir.xyz);
+	float3 V = float3(0.0, 0.0, 1.0);
+	float3 H = normalize(L + V);
+	float diff = max(dot(N, L), 0.0);
+	float spec = pow(max(dot(N, H), 0.0), uShininess);
+	if (diff <= 0.0)
+		spec = 0.0;
+	return float4(vColor.rgb * (0.15 + diff * uLightColor.rgb) + spec * uLightColor.rgb, 1.0);
+}

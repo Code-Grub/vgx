@@ -1,0 +1,5 @@
+// expect: mul(vector, matrix): the vector has 3 components and the matrix 4 rows
+void main(float3 p, uniform float4x4 m, out float4 o : POSITION)
+{
+	o = mul(p, m);
+}

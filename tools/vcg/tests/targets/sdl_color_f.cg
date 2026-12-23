@@ -1,0 +1,5 @@
+// SDL's Vita color_f, written as Cg (vcg test target).
+float4 main(float4 vColor : COLOR) : COLOR
+{
+	return vColor;
+}

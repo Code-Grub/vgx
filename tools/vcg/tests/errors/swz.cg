@@ -1,0 +1,5 @@
+// expect: reads past a 2-component value
+float4 main(float2 uv : TEXCOORD0) : COLOR
+{
+	return float4(uv.xyz, 1.0);
+}

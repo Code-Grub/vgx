@@ -1,0 +1,27 @@
+; SDL's Vita color_v (testdata/sdl, zlib) written from scratch in short form.
+.shader vertex
+.gxp 1.5
+
+.attribute aPosition 2
+.attribute aColor 4
+.uniform wvp 4 array=4
+.output position
+.output color0
+.output psize
+
+.secondary
+	; once per draw: fold the matrix's third row into the fourth
+	mad2.f32 wvp[2].xy, wvp[2].xyzw, c12.xxxx, wvp[3].xyzw skipinv
+	mad2.f32 wvp[2]+2.xy, wvp[2]+2.xyzw, c12.xxxx, wvp[3]+2.xyzw skipinv
+	nop u51_44=0x40
+
+.primary
+	phas imm wait_cond=7
+	mov.f32 color0.xy, aColor.xyzw skipinv rpt=1 nosched
+	mov.f32 i0.xy, aPosition.xyzw skipinv nosched
+	pack.f32.f32 i1.xyzw, (wvp[2], wvp[2]+2).xyzw skipinv nosched
+	mad.f32 i1.xyzw, i0.yyyy, wvp[1].xyzw, i1.xyzw skipinv rpt_mode=3 nosched
+	mad.f32 position.xy, i0.xxxx, wvp[0].xyzw, i1.xyzw skipinv rpt_mode=3
+	mad.f32 position+2.xy, i0.xxxx, wvp[0]+2.xyzw, i1.zwzw skipinv rpt_mode=3
+	mov.f32 psize.x, c1.yyyy skipinv
+	spec u58_55=6 category=2 u51_0=0x75000a0200000

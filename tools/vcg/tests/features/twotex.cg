@@ -1,0 +1,8 @@
+// Two textures fetched before the program runs, multiplied.
+// GXP 1.5 needs a texture query block per sampler whose layout for two
+// samplers is unknown, so this one is built as GXP 1.4 (no such block).
+#pragma gxs .gxp 1.4
+float4 main(float2 uv0 : TEXCOORD0, float2 uv1 : TEXCOORD1, uniform sampler2D base, uniform sampler2D light) : COLOR
+{
+	return tex2D(base, uv0) * tex2D(light, uv1);
+}

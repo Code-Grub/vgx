@@ -1,0 +1,91 @@
+== examples/cube/shaders/color_v.gxp
+GXP vertex program, 344 bytes on disk, size field 0x155
+Tags: known = confirmed by our round trip or samples, named = Vita3K's name
+(not yet confirmed by us), UNKNOWN = meaning not understood.
+Fields marked * are recomputed by the writer from the layout.
+
+Header (0x00 to 0x98)
+  0x00 magic                           0x505847             [known  ]  "GXP\0"
+  0x04 major_version                   0x1                  [known  ]  1 in all samples
+  0x05 minor_version                   0x4                  [known  ]  4 in all samples
+  0x06 sdk_version                     0x0                  [named  ]  0 in all samples
+  0x08 size                          * 0x155                [known  ]  end of the name strings, padding not counted
+  0x0c binary_guid                     0xf4c3f6b            [UNKNOWN]  likely a hash; how it is made and whether libgxm checks it is unknown (sgxl never reads it)
+  0x10 source_guid                     0x41e359f5           [UNKNOWN]  likely a hash of the source; unknown
+  0x14 program_flags                   0x10000              [named  ]  bit 0 = fragment is confirmed; other bits see below
+      bit 16: OUTPUT_UNDEFINED (Vita3K and sgxl agree)  (set on every vertex sample; Vita3K and sgxl both use this name, meaning unclear)
+      bit  0 clear: vertex program
+  0x18 buffer_flags                    0x10000000           [named  ]  2 bits per buffer per Vita3K; 0x10000000 (buffer 14 = default uniforms, mode 1) whenever uniforms exist, 0 otherwise
+  0x1c texunit_flags[0]                0x0                  [named  ]  4 bits per texture unit per Vita3K; 1 on both texture fragment samples (non-dependent read fits)
+  0x20 texunit_flags[1]                0x0                  [named  ]
+  0x24 parameter_count               * 0x3                  [known  ]
+  0x28 parameters_offset             * 0xe8 -> 0x110        [known  ]  relative to this field
+  0x2c varyings_offset               * 0x6c -> 0x98         [known  ]  relative to this field
+  0x30 primary_reg_count               0x8                  [named  ]  PA registers
+  0x32 secondary_reg_count             0x12                 [named  ]  SA registers
+  0x34 temp_reg_count1                 0x0                  [named  ]
+  0x38 temp_reg_count2                 0x0                  [named  ]  temps for programmable blending phase
+  0x3a primary_phase_count             0x1                  [named  ]
+  0x3c primary_instr_count           * 0x9                  [known  ]
+  0x40 primary_offset                * 0x78 -> 0xb8         [known  ]  relative to this field
+  0x44 secondary_instr_count         * 0x0                  [known  ]
+  0x48 secondary_offset              * 0x6c -> 0xb4         [known  ]  relative to this field
+  0x4c phase_entries_offset          * 0x68 -> 0xb4         [known  ]  relative to this field; table of primary_phase_count u32 entry instruction indices (sgxl), 4 bytes before primary, value 0 in all samples
+  0x50 scratch_buffer_count            0x0                  [named  ]
+  0x54 thread_buffer_count             0x0                  [named  ]
+  0x58 literal_buffer_count            0x0                  [named  ]  0 in all samples; nonzero is rejected for now
+  0x5c data_buffer_count               0x2                  [named  ]  2 in all samples; container 19 is also 2 f32 wide in all
+  0x60 texture_buffer_count            0x0                  [named  ]
+  0x64 default_uniform_buffer_count    0x10                 [named  ]  in 32-bit words (sgxl: bytes = count * 4); matches container 14's size_in_f32 in samples
+  0x68 literal_buffer_data_offset    * 0x98 -> 0x100        [known  ]  relative to this field
+  0x6c unk_0x6c                        0x10                 [UNKNOWN]  Vita3K: compiler_version; equals default_uniform_buffer_count in all samples; sgxl never reads it
+  0x70 literal_count                 * 0x0                  [known  ]
+  0x74 literal_offset                * 0x8c -> 0x100        [known  ]  relative to this field
+  0x78 uniform_buffer_count          * 0x0                  [known  ]  sgxl: buffer refs (8 bytes each)
+  0x7c uniform_buffer_offset         * 0x94 -> 0x110        [known  ]  relative to this field
+  0x80 dependent_sampler_count       * 0x0                  [known  ]  sgxl: constant textures (4 bytes each)
+  0x84 dependent_sampler_offset      * 0x7c -> 0x100        [known  ]  relative to this field
+  0x88 tb_dependent_sampler_count    * 0x0                  [known  ]  sgxl: texture refs (4 bytes each)
+  0x8c tb_dependent_sampler_offset   * 0x74 -> 0x100        [known  ]  relative to this field
+  0x90 container_count               * 0x2                  [known  ]  sgxl: secondary DMA entries
+  0x94 container_offset              * 0x6c -> 0x100        [known  ]  relative to this field
+
+Varyings block at 0x98 (28 fixed bytes)
+  +0x00 attrib_pa_regs          0x00000000000000f7 [named] (bitmask of PA registers fed by attributes)
+  +0x08 untyped_pa_regs         0x0000000000000000 [named] (PA registers of __regformat attributes, fetched without unpacking)
+  +0x10 vertex_outputs1         0x08001800 [partly known]
+        bit 11 color0
+        bits 0x08001000 UNKNOWN (bit 12 set in every sample, likely position; top byte = output words in every sample: 4, 6, 8)
+  +0x14 vertex_outputs2         0x00000000 [named] (3 bits per texcoord)
+  +0x18 texcoord_pack_format    0x00000000 [named]
+  (28-byte block: the phase entry table sits where the semantic offsets would be)
+
+Secondary program: 0 instructions at 0xb4
+  4 zero bytes before the primary program (the phase entry table, 4 bytes per phase, see 0x4c)
+
+Primary program: 9 instructions at 0xb8
+  0x00b8  fa440700 00000000  group 31 special
+  0x00c0  38801d21 83080080  group  7 vmov
+  0x00c8  40c00d9c af818002  group  8 vpck
+  0x00d0  40c00dbc ffb9860e  group  8 vpck
+  0x00d8  18b18f80 cf411100  group  3 vmad/vdp
+  0x00e0  18b18f80 cf451102  group  3 vmad/vdp
+  0x00e8  18b18181 c0091104  group  3 vmad/vdp
+  0x00f0  18b18181 c04ad105  group  3 vmad/vdp
+  0x00f8  fb275000 a0200000  group 31 special
+
+Tables at 0x100
+  literals: 0
+  dependent samplers: 0
+  texture-buffer dependent samplers: 0
+  containers (secondary DMA: copies into SA registers before the program runs): 2
+    buffer 14, src_offset 0 words [named, sgxl], to sa0, 16 words  (14 = default uniform buffer)
+    buffer 19, src_offset 0 words [named, sgxl], to sa16, 2 words  (19 = constant block: literals and buffer addresses)
+  uniform buffers: 0
+
+Parameters: 3
+  aPosition    attribute f32 x4, container 0, semantic none/0, array 1, resource 0
+  aColor       attribute f32 x4, container 0, semantic none/0, array 1, resource 4
+  wvp          uniform f32 x4, container 14, semantic none/0, array 4, resource 0
+
+3 padding bytes after size (to 4-byte alignment)

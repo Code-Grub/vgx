@@ -1,0 +1,7 @@
+// dot products and a division by a uniform (rcp)
+void main(float4 p, float4 n, uniform float3 light, uniform float2 scale, out float4 o : POSITION,
+          out float2 t : TEXCOORD0)
+{
+	o = p;
+	t = float2(dot(n.xyz, light), dot(n, p)) / scale;
+}

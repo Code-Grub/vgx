@@ -1,0 +1,8 @@
+// vgx2d fragment shader (zlib): texture times vertex colour. Solid shapes
+// sample a white texel. Same code as the bench's sprite_f, which hardware
+// runs 14 to 16 ran.
+float4 main(float2 vTexcoord : TEXCOORD0, float4 vColor : COLOR,
+            uniform sampler2D uTex) : COLOR
+{
+	return tex2D(uTex, vTexcoord) * vColor;
+}

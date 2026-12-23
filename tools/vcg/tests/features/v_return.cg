@@ -1,0 +1,6 @@
+// a POSITION result: mul(matrix, vector) straight to the output is one dp4
+// per row with repeats (ClassiCube)
+float4 main(float2 p, uniform float4x4 m) : POSITION
+{
+	return mul(m, float4(p, 0.0, 1.0));
+}

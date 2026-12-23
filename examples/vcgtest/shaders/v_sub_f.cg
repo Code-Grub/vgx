@@ -1,0 +1,8 @@
+// Subtraction and negation: add with src1 negated (s1mod=1, a guess this
+// test settles), and -x as add(-x, c0).
+float4 main(float4 vColor : COLOR, uniform float4 uA) : COLOR
+{
+	float4 c = uA - vColor;
+	c.w = -vColor.w + 1.0;
+	return c;
+}

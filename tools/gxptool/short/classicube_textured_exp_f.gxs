@@ -1,0 +1,30 @@
+; ClassiCube's textured, exponential-fog fragment shader (testdata/classicube,
+; BSD 3-clause) written from scratch in short form.
+.shader fragment
+.gxp 1.5
+.sdk_version 0x300              ; ClassiCube's compiler, not SDL's
+.unk_0x6c 0x33a90
+
+.uniform fog_state 4            ; rgb fog colour, w density
+.sampler tex
+.literal fogk 1.0 1.442695      ; 1, log2(e)
+.scratch fogScale 1             ; density * log2(e), worked out once per draw
+.input iterate=wpos comps=4 name=vPos fetch=texcoord0 sampler=tex format=f32 texel=texel
+.input iterate=color0 comps=4 name=vColor
+
+.secondary
+	mul.f32 fogScale.x, fogk.yyyy, fog_state+2.yyyy skipinv
+	nop u51_44=0x40
+
+.primary
+	phas imm wait_cond=7
+	rcp.f32.f32 vPos.x, vPos+2.y skipinv nosched
+	mul.f32 i0.x, fogScale.xxxx, vPos.xxxx skipinv nosched
+	dual.f32 fexp, vmov skipinv us_swz=4 us_bank=2 dest_n=0x7d src_cfg=1 wmask=1 us_n=4
+	min.f32 i0.x, fogk.xyzw, i0.xxxx skipinv nosched
+	max.f32 i0.x, c0.xxxx, i0.xxxx skipinv nosched
+	pack.f32.f32 i2.xyz, (fog_state, fog_state+2).xyzx skipinv nosched
+	mad.f32 i1.xyz, i1.xyzw, texel.xyzw, i2.xyzw skipinv rpt_mode=3 nosched g1neg
+	mad.f32 i0.xyz, i1.xyzw, i0.xxxx, i2.xyzw skipinv rpt_mode=3 nosched
+	mul.f32 i0.w, texel+2.yyyy, vColor+2.yyyy skipinv
+	pack.f16.f32 out.xyzw, (i0, #0).xyzw skipinv

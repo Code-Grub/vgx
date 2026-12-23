@@ -1,0 +1,44 @@
+; color_v.gxp, disassembled by gxptool
+; vertex program. Offsets, counts and size are computed when assembling.
+
+.major_version                1
+.minor_version                4
+.sdk_version                  0	; named only: 0 in all samples
+.binary_guid                  0xf4c3f6b	; UNKNOWN: likely a hash; how it is made and whether libgxm checks it is unknown (sgxl never reads it)
+.source_guid                  0x41e359f5	; UNKNOWN: likely a hash of the source; unknown
+.program_flags                0x10000	; named only: bit 0 = fragment is confirmed; other bits see below
+.buffer_flags                 0x10000000	; named only: 2 bits per buffer per Vita3K; 0x10000000 (buffer 14 = default uniforms, mode 1) whenever uniforms exist, 0 otherwise
+.texunit_flags[0]             0	; named only: 4 bits per texture unit per Vita3K; 1 on both texture fragment samples (non-dependent read fits)
+.texunit_flags[1]             0	; named only
+.primary_reg_count            8	; named only: PA registers
+.secondary_reg_count          0x12	; named only: SA registers
+.temp_reg_count1              0	; named only
+.temp_reg_count2              0	; named only: temps for programmable blending phase
+.primary_phase_count          1	; named only
+.scratch_buffer_count         0	; named only
+.thread_buffer_count          0	; named only
+.literal_buffer_count         0	; named only: 0 in all samples; nonzero is rejected for now
+.data_buffer_count            2	; named only: 2 in all samples; container 19 is also 2 f32 wide in all
+.texture_buffer_count         0	; named only
+.default_uniform_buffer_count 0x10	; named only: in 32-bit words (sgxl: bytes = count * 4); matches container 14's size_in_f32 in samples
+.unk_0x6c                     0x10	; UNKNOWN: Vita3K: compiler_version; equals default_uniform_buffer_count in all samples; sgxl never reads it
+
+.vertex_varyings size=28 attrib_pa_regs=0xf7 untyped_pa_regs=0 outputs1=0x8001800 outputs2=0 texcoord_pack_format=0 semantic_index_offset=0 semantic_instance_offset=0
+
+.container index=14 src_offset=0 base_sa_offset=0 size_in_f32=16	; default uniforms
+.container index=19 src_offset=0 base_sa_offset=16 size_in_f32=2	; constant block
+
+.param "aPosition" category=attribute type=f32 components=4 container=0 semantic=0 semantic_index=0 array_size=1 resource_index=0
+.param "aColor" category=attribute type=f32 components=4 container=0 semantic=0 semantic_index=0 array_size=1 resource_index=4
+.param "wvp" category=uniform type=f32 components=4 container=14 semantic=0 semantic_index=0 array_size=4 resource_index=0
+
+.primary
+	phas imm wait_cond=7                                         ; fa440700 00000000
+	mov.f32 o4.xy, pa4.xyzw skipinv rpt=1 nosched                ; 38801d21 83080080
+	pack.f32.f32 i0.xyz, (pa0, pa2).xyzx skipinv nosched         ; 40c00d9c af818002
+	pack.f32.f32 i1.xyzw, (sa12, sa14).xyzw skipinv nosched      ; 40c00dbc ffb9860e
+	mad.f32 i1.xyzw, i0.xxxx, sa0.xyzw, i1.xyzw skipinv rpt_mode=3 nosched ; 18b18f80 cf411100
+	mad.f32 i1.xyzw, i0.yyyy, sa4.xyzw, i1.xyzw skipinv rpt_mode=3 nosched ; 18b18f80 cf451102
+	mad.f32 o0.xy, i0.zzzz, sa8.xyzw, i1.xyzw skipinv rpt_mode=3 ; 18b18181 c0091104
+	mad.f32 o2.xy, i0.zzzz, sa10.xyzw, i1.zwzw skipinv rpt_mode=3 ; 18b18181 c04ad105
+	spec u58_55=6 category=2 u51_0=0x75000a0200000               ; fb275000 a0200000

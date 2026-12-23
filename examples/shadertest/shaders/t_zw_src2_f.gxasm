@@ -1,0 +1,52 @@
+; t_zw_src2_f.gxasm: vgx shader test pack, probe: run 1's test 5 shader, with
+; a nop nosched after phas added on Dec 22 (the first instruction writes i0,
+; the run 6 scheduling hazard); otherwise unchanged. mul and add take sa0/sa4 as src2 with .xyzw. If an f32 src2
+; that is not an internal register only has .x and .y and reads 0 for .z and
+; .w (the explanation of run 1), the output is (in.r * 0.5 + 0.25,
+; in.g * 2 - 0.5, 0, 0). gxptool now refuses this form, so those two
+; instructions are raw words with the old text in comments.
+; Built from vita2d's color_f header (GXP 1.4, one f32 color input in pa0..pa3,
+; half4 output in pa0). Keeps color_f's GUIDs unless the test says otherwise.
+; Assemble: gxptool asm t_zw_src2_f.gxasm t_zw_src2_f.gxp
+
+.major_version                1
+.minor_version                4
+.sdk_version                  0
+.binary_guid                  0x989d839a
+.source_guid                  0x27145a
+.program_flags                0x1001
+.buffer_flags                 0
+.texunit_flags[0]             0
+.texunit_flags[1]             0
+.primary_reg_count            4
+.secondary_reg_count          8
+.temp_reg_count1              0
+.temp_reg_count2              0
+.primary_phase_count          1
+.scratch_buffer_count         0
+.thread_buffer_count          0
+.literal_buffer_count         0
+.data_buffer_count            8
+.texture_buffer_count         0
+.default_uniform_buffer_count 0
+.unk_0x6c                     0
+
+.fragment_varyings unk0=0 output_reg=0 output_type=1 output_comps=4 texture_count=0
+.input input_word=0x0ed0a00f texture_index=0 iterator_bits=0x30 sampler_bits=0x0
+
+.literal offset=0 data=0x3f000000	; sa0 = 0.5
+.literal offset=1 data=0x40000000	; sa1 = 2
+.literal offset=2 data=0x3e800000	; sa2 = 0.25
+.literal offset=3 data=0x3f000000	; sa3 = 0.5
+.literal offset=4 data=0x3e800000	; sa4 = 0.25
+.literal offset=5 data=0xbf000000	; sa5 = -0.5
+.literal offset=6 data=0x3f000000	; sa6 = 0.5
+.literal offset=7 data=0x3e000000	; sa7 = 0.125
+.container index=19 src_offset=0 base_sa_offset=0 size_in_f32=8	; constant block
+
+.primary
+	phas imm wait_cond=7
+	nop nosched	; keeps i0-i3 safe across the next gap (phas can't carry nosched; hardware run 6)
+	.inst 0x08a44f84 0xbf040000	; mul.f32 i0.xyzw, pa0.xyzw, sa0.xyzw skipinv nosched
+	.inst 0x08a44f84 0x3f041f02	; add.f32 i0.xyzw, i0.xyzw, sa4.xyzw skipinv nosched
+	pack.f16.f32 pa0.xyzw, (i0, #0).xyzw skipinv

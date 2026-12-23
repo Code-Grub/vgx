@@ -1,0 +1,8 @@
+// vcg M4 test pack: more values live at once than i0-i2 hold, so some
+// are kept in r registers.
+float4 main(float2 uv : TEXCOORD0, float4 c : COLOR, uniform float4 u) : COLOR
+{
+	float4 t = float4(uv, 1.0 - uv);
+	float4 a = c * u, b = t * u, d = t.yxwz * c, e = t * t, f = c * c;
+	return a * b * d * e * f * 4.0 + (a + b + d + e) * 0.125;
+}

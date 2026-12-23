@@ -1,0 +1,6 @@
+// Sprite fragment shader for the bench (zlib): texture times vertex colour.
+float4 main(float2 vTexcoord : TEXCOORD0, float4 vColor : COLOR,
+            uniform sampler2D uTex) : COLOR
+{
+	return tex2D(uTex, vTexcoord) * vColor;
+}

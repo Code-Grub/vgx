@@ -1,0 +1,9 @@
+// outputs from swizzled and mixed attributes
+void main(float4 p, float4 a, float2 b, out float4 o : POSITION, out float4 c : COLOR, out float2 t0 : TEXCOORD0,
+          out float4 t1 : TEXCOORD1)
+{
+	o = p;
+	c = a.wzyx;
+	t0 = b.yx;
+	t1 = float4(b, a.xy);
+}

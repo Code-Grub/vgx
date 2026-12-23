@@ -1,0 +1,21 @@
+// M4: loops unrolled at compile time, continue, a helper with two returns, vector index
+static const int N = 4;
+float shade(float x, float k)
+{
+	if (x > k)
+		return x - k;
+	return k * 0.5;
+}
+float4 main(float4 a : TEXCOORD0, float4 c : COLOR, uniform float4 u) : COLOR
+{
+	float acc = 0.0;
+	for (int i = 0; i < N; i++) {
+		if (i == 2)
+			continue;
+		acc += shade(a[0] * (float)i, u.x);
+	}
+	float s = 0.0;
+	int j = 0;
+	while (j < 3) { s += a.y; j++; }
+	return float4(acc, s, abs(a.z - 0.5), sign(a.w - 0.5)) * c;
+}

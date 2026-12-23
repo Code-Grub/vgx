@@ -1,0 +1,15 @@
+; Host evaluator test (gxptool eval / evalcmp). Written for vgx, zlib license.
+; sub.gxs with the first s1mod=1 dropped: evalcmp must see a difference
+.shader fragment
+.uniform uA 4
+.input iterate=color0 comps=4 name=vColor
+
+.primary
+	phas imm wait_cond=7
+	nop nosched
+	pack.f32.f32 i0.xyzw, (uA, uA+2).xyzw skipinv nosched
+	add.f32 i0.xyzw, vColor.xyzw, i0.xyzw skipinv nosched
+	add.f32 i1.x, vColor.wwww, c0.xxxx s1mod=1 skipinv nosched
+	add.f32 i1.x, i1.1111, i1.xxxx skipinv nosched
+	pack.f32.f32 i0.w, (i1, #0).xxxx skipinv
+	pack.f16.f32 out.xyzw, (i0, #0).xyzw skipinv

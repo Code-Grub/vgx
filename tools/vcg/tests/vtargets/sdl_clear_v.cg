@@ -1,0 +1,7 @@
+// SDL's Vita clear_v (testdata/sdl, zlib), written as Cg (vcg test target).
+#pragma gxs .program_flags 0x190004
+
+float4 main(float2 aPosition) : POSITION
+{
+	return float4(aPosition, 1.0, 1.0);
+}

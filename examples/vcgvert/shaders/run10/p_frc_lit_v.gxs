@@ -1,0 +1,34 @@
+; p_frc_lit_v: probe for hardware run 10, test 22. The steps of
+; frac(uB.w * 3.0) exactly as vcg emits them (a literal packed into i3, a
+; .wwww broadcast from a uniform, a one-lane frc), each shown in its own
+; channel: (frac(uB.w * 3), uB.w * 3 / 4, 3 / 4, uB.w).
+.shader vertex
+.gxp 1.5
+
+.attribute aPosition 3
+.uniform wvp 4 array=4
+.uniform uB 4
+.literal _k0 3 0
+.output position
+.output color0
+
+.primary
+	phas imm wait_cond=7
+	nop nosched
+	pack.f32.f32 i0.xyz, (aPosition, aPosition+2).xyzx skipinv nosched
+	pack.f32.f32 i1.xyzw, (wvp[3], wvp[3]+2).xyzw skipinv nosched
+	mad.f32 i1.xyzw, i0.zzzz, wvp[2].xyzw, i1.xyzw rpt_mode=3 skipinv nosched
+	mad.f32 i1.xyzw, i0.yyyy, wvp[1].xyzw, i1.xyzw rpt_mode=3 skipinv nosched
+	mad.f32 position.xy, i0.xxxx, wvp[0].xyzw, i1.xyzw rpt_mode=3 skipinv nosched
+	mad.f32 position+2.xy, i0.xxxx, wvp[0]+2.xyzw, i1.zwzw rpt_mode=3 skipinv nosched
+	pack.f32.f32 i3.x, (_k0, _k0).xxxx skipinv nosched
+	mul.f32 i2.z, i3.xxxx, c12.xxxx skipinv nosched
+	mul.f32 i2.z, i2.zzzz, c12.xxxx skipinv nosched
+	mul.f32 i3.x, uB.wwww, i3.xxxx skipinv nosched
+	frc.f32 i2.x, i3.xxxx, i3.xxxx skipinv nosched
+	mul.f32 i2.y, i3.xxxx, c12.xxxx skipinv nosched
+	mul.f32 i2.y, i2.yyyy, c12.xxxx skipinv nosched
+	pack.f32.f32 i2.w, (uB, uB+2).xxxw skipinv nosched
+	mov.f32 color0.xy, i2.xyzw skipinv
+	mov.f32 color0+2.xy, i2.zwzw skipinv
+	spec u58_55=6 category=2 u51_0=0x75000a0200000

@@ -1,0 +1,10 @@
+; vita2d's color_f written from scratch in gxptool short form.
+.shader fragment
+.gxp 1.4
+.const_reserve 2
+
+.input iterate=color0 comps=4 name=vColor
+
+.primary
+	phas imm wait_cond=7
+	pack.f16.f32 out.xyzw, (vColor, vColor+2).xyzw skipinv

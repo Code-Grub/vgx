@@ -1,0 +1,31 @@
+// vcg M4 test pack: for, while and do loops unrolled at compile time,
+// continue, and a helper with two returns.
+static const int N = 4;
+
+float shade(float x, float k)
+{
+	if (x > k)
+		return x - k;
+	return k * 0.5;
+}
+
+float4 main(float2 uv : TEXCOORD0, float4 c : COLOR, uniform float4 u) : COLOR
+{
+	float acc = 0.0;
+	for (int i = 0; i < N; i++) {
+		if (i == 2)
+			continue;
+		acc += shade(uv.x * (float)i, u.x);
+	}
+	float s = 0.0;
+	int j = 0;
+	while (j < 3) {
+		s += uv.y * 0.25;
+		j++;
+	}
+	float m = 1.0;
+	do {
+		m *= 0.75;
+	} while (m > 0.5);
+	return float4(acc * 0.25, s, abs(uv.x - 0.5) * m * 2.0, 1.0) * c;
+}

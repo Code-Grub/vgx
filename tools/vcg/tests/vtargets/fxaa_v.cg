@@ -1,0 +1,30 @@
+// vita-shader-collection's fxaa_v (Armin Ronacher, BSD 3-clause, see
+// testdata/vita-shader-collection/SOURCES.md), written as Cg (vcg test
+// target).
+#pragma gxs .sdk_version 0x310
+#pragma gxs .unk_0x6c 0x33cc0
+#pragma gxs .program_flags 0x190004
+
+struct input
+{
+	float2 video_size;
+	float2 texture_size;
+	float2 output_size;
+};
+
+void main(float4 aPosition, float2 aTexcoord, uniform input IN, uniform float4x4 wvp,
+          out float4 vPosition : POSITION, out float2 vUv : TEXCOORD0, out float2 v_rgbNW : TEXCOORD1,
+          out float2 v_rgbNE : TEXCOORD2, out float2 v_rgbSW : TEXCOORD3, out float2 v_rgbSE : TEXCOORD4,
+          out float2 v_rgbM : TEXCOORD5)
+{
+	vPosition = mul(aPosition, wvp);
+	vUv = (vPosition.xy + 1.0) * 0.5;
+	vUv.y = 1.0 - vUv.y;
+	float2 fragCoord = vUv * IN.video_size;
+	float2 inverseVP = 1.0 / IN.video_size;
+	v_rgbNW = (fragCoord + float2(-1.0, -1.0)) * inverseVP;
+	v_rgbNE = (fragCoord + float2(1.0, -1.0)) * inverseVP;
+	v_rgbSW = (fragCoord + float2(-1.0, 1.0)) * inverseVP;
+	v_rgbSE = (fragCoord + float2(1.0, 1.0)) * inverseVP;
+	v_rgbM = fragCoord * inverseVP;
+}

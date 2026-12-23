@@ -1,0 +1,8 @@
+// x_sub_v: subtraction and negation (src1 negated).
+void main(float3 aPosition, float4 aColor, float2 aTexcoord, uniform float4x4 wvp, uniform float4 uA,
+          out float4 vPosition : POSITION, out float4 vColor : COLOR, out float2 vT0 : TEXCOORD0)
+{
+	vPosition = mul(float4(aPosition, 1.0), wvp);
+	vColor = uA - aColor;
+	vT0 = -aTexcoord + 1.0;
+}

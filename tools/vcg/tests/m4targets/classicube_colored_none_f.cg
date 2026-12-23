@@ -1,0 +1,6 @@
+// ClassiCube's Vita colored_none_f (BSD 3-clause, tools/gxptool/testdata/classicube),
+// written as Cg from the disassembly (vcg milestone 4 target).
+float4 main(float4 vColor : COLOR) : COLOR
+{
+	return vColor;
+}

@@ -1,0 +1,22 @@
+; vita2d's color_v written from scratch in gxptool short form.
+.shader vertex
+.gxp 1.4
+.vertex_varyings_size 28
+.const_reserve 2
+
+.attribute aPosition 3
+.attribute aColor 4
+.uniform wvp 4 array=4
+.output position
+.output color0
+
+.primary
+	phas imm wait_cond=7
+	mov.f32 color0.xy, aColor.xyzw skipinv rpt=1 nosched
+	pack.f32.f32 i0.xyz, (aPosition, aPosition+2).xyzx skipinv nosched
+	pack.f32.f32 i1.xyzw, (wvp[3], wvp[3]+2).xyzw skipinv nosched
+	mad.f32 i1.xyzw, i0.xxxx, wvp[0].xyzw, i1.xyzw skipinv rpt_mode=3 nosched
+	mad.f32 i1.xyzw, i0.yyyy, wvp[1].xyzw, i1.xyzw skipinv rpt_mode=3 nosched
+	mad.f32 position.xy, i0.zzzz, wvp[2].xyzw, i1.xyzw skipinv rpt_mode=3
+	mad.f32 position+2.xy, i0.zzzz, wvp[2]+2.xyzw, i1.zwzw skipinv rpt_mode=3
+	spec u58_55=6 category=2 u51_0=0x75000a0200000

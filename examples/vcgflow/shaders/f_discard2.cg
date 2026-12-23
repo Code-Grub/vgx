@@ -1,0 +1,12 @@
+// vcg M4 test pack: discard in nested ifs and after a conditional return.
+float4 main(float2 uv : TEXCOORD0, float4 c : COLOR, uniform float4 u) : COLOR
+{
+	if (uv.x > u.x) {
+		if (uv.y < u.y)
+			discard;
+		return c * 2.0;
+	}
+	if (uv.x + uv.y > 1.0 && uv.y >= u.z)
+		discard;
+	return c;
+}

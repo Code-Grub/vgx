@@ -1,0 +1,6 @@
+// expect: texcoord outputs have 2 or 4 components
+void main(float4 p, out float4 o : POSITION, out float3 t : TEXCOORD0)
+{
+	o = p;
+	t = p.xyz;
+}

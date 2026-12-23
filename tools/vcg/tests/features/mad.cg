@@ -1,0 +1,6 @@
+// A mul whose result feeds one add becomes mad when every source fits.
+float4 main(float2 uv : TEXCOORD0, float4 vColor : COLOR, uniform sampler2D tex, uniform float4 uA) : COLOR
+{
+	float4 t = tex2D(tex, uv) * uA;
+	return vColor * t + t;
+}

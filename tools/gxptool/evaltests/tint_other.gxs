@@ -1,0 +1,15 @@
+; Host evaluator test (gxptool eval / evalcmp). Written for vgx, zlib license.
+; the same result with other registers, another order and the f16 write
+; folded into the multiply (as SDL's texture_f does it): evalcmp must call it
+; the same as tint.gxs
+.shader fragment
+.uniform uTint 4
+.sampler tex
+.input fetch=texcoord0 sampler=tex format=f32 texel=texel
+
+.primary
+	phas imm wait_cond=7
+	nop nosched
+	pack.f32.f32 i2.xyzw, (uTint, uTint+2).xyzw skipinv nosched
+	pack.f32.f32 i1.xyzw, (texel, texel+2).xyzw skipinv
+	mul.f16 out.xyzw, i1.xyzw, i2.xyzw skipinv

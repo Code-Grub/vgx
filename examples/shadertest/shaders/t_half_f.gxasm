@@ -1,0 +1,41 @@
+; t_half_f.gxasm: vgx shader test pack, f16 vector mul and add (group 2): out = half(in) * sa0 + sa2
+; Built from vita2d's color_f header (GXP 1.4, one f32 color input in pa0..pa3,
+; half4 output in pa0). Keeps color_f's GUIDs unless the test says otherwise.
+; Assemble: gxptool asm t_half_f.gxasm t_half_f.gxp
+
+.major_version                1
+.minor_version                4
+.sdk_version                  0
+.binary_guid                  0x989d839a
+.source_guid                  0x27145a
+.program_flags                0x1001
+.buffer_flags                 0
+.texunit_flags[0]             0
+.texunit_flags[1]             0
+.primary_reg_count            8
+.secondary_reg_count          4
+.temp_reg_count1              0
+.temp_reg_count2              0
+.primary_phase_count          1
+.scratch_buffer_count         0
+.thread_buffer_count          0
+.literal_buffer_count         0
+.data_buffer_count            4
+.texture_buffer_count         0
+.default_uniform_buffer_count 0
+.unk_0x6c                     0
+
+.fragment_varyings unk0=0 output_reg=0 output_type=1 output_comps=4 texture_count=0
+.input input_word=0x0ed0a00f texture_index=0 iterator_bits=0x30 sampler_bits=0x0
+
+.literal offset=0 data=0x40003800	; sa0 = half (0.5, 2)
+.literal offset=1 data=0x38003400	; sa1 = half (0.25, 0.5)
+.literal offset=2 data=0xb8003400	; sa2 = half (0.25, -0.5)
+.literal offset=3 data=0x30003800	; sa3 = half (0.5, 0.125)
+.container index=19 src_offset=0 base_sa_offset=0 size_in_f32=4	; constant block
+
+.primary
+	phas imm wait_cond=7
+	pack.f16.f32 pa4.xyzw, (pa0, pa2).xyzw skipinv nosched
+	mul.f16 pa0.xyzw, pa4.xyzw, sa0.xyzw skipinv nosched
+	add.f16 pa0.xyzw, pa0.xyzw, sa2.xyzw skipinv

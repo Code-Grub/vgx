@@ -1,0 +1,6 @@
+// expect: output t: component .y is never written
+void main(float4 p, out float4 o : POSITION, out float2 t : TEXCOORD0)
+{
+	o = p;
+	t.x = p.x;
+}

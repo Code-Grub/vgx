@@ -1,0 +1,25 @@
+; t_scratch_v.gxs: vgx shader test pack, test 14 (SCRATCH VS).
+; A vertex shader written from scratch in gxptool's short form. Positions
+; arrive already in clip space (the app's quads are in -1..1), so there is
+; no matrix: position = (x, y, 1, 1), as vita2d's clear_v does it. The
+; colour is scaled by a uniform the app finds by name, then drawn with
+; vita2d's own color_f, so a failure here points at the vertex side.
+;   color0 = aColor * uScale
+.shader vertex
+.gxp 1.5
+
+.attribute aPosition 3
+.attribute aColor 4
+.uniform uScale 4
+.output position
+.output color0
+
+.primary
+	phas imm wait_cond=7
+	nop nosched	; keeps i0-i3 safe across the next gap (phas can't carry nosched; hardware run 6)
+	mul.f32 i0.xyzw, aPosition.xy11, c1.yyyy skipinv nosched
+	mov.f32 position.xy, i0.xyzw skipinv nosched
+	mov.f32 position+2.xy, i0.zwzw skipinv nosched
+	mul.f32 color0.xy, aColor.xyzw, uScale.xyzw skipinv nosched
+	mul.f32 color0+2.xy, aColor+2.xyzw, uScale+2.xyzw skipinv
+	spec u58_55=6 category=2 u51_0=0x75000a0200000

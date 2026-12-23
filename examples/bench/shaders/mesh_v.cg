@@ -1,0 +1,10 @@
+// Mesh vertex shader for the bench (zlib): one model-view-projection matrix
+// and one tint per draw, set as uniforms (the usual per-object pattern).
+void main(float3 aPosition, float2 aTexcoord, uniform float4x4 uMvp, uniform float4 uTint,
+          out float4 vPosition : POSITION, out float2 vTexcoord : TEXCOORD0,
+          out float4 vColor : COLOR)
+{
+	vPosition = mul(float4(aPosition, 1.0), uMvp);
+	vTexcoord = aTexcoord;
+	vColor = uTint;
+}

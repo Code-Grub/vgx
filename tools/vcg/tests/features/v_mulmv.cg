@@ -1,0 +1,6 @@
+// mul(matrix, vector) whose result is used in more maths: the columns are
+// gathered and multiplied (no dp4 into an internal register); a row by index
+void main(float4 p, uniform float4x4 m, out float4 o : POSITION)
+{
+	o = mul(m, p) * 0.5 + m[3];
+}

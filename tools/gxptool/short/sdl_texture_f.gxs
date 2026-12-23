@@ -1,0 +1,15 @@
+; SDL's Vita texture_f (testdata/sdl, zlib) written from scratch in short form.
+; One input iterates the colour and fetches the texel.
+.shader fragment
+.gxp 1.5
+.program_flags 0x181805         ; bit 2 is set in SDL's file; its meaning is unknown, so it is copied
+
+.sampler tex
+.input iterate=color0 comps=4 name=vColor fetch=texcoord0 sampler=tex format=f32 texel=texel
+
+.primary
+	phas imm wait_cond=7
+	nop nosched
+	pack.f32.f32 i0.xyzw, (vColor, vColor+2).xyzw skipinv nosched
+	pack.f32.f32 i1.xyzw, (texel, texel+2).xyzw skipinv
+	mul.f16 out.xyzw, i1.xyzw, i0.xyzw skipinv

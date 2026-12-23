@@ -1,0 +1,10 @@
+// M4: if/else with a condition known only when the shader runs (predicated moves)
+float4 main(float4 vColor : COLOR, float2 vTex : TEXCOORD0, uniform float4 uA, uniform float4 uB) : COLOR
+{
+	float4 c = vColor;
+	if (vTex.x > vTex.y)
+		c = uA;
+	else
+		c.rg = uB.gr;
+	return c;
+}

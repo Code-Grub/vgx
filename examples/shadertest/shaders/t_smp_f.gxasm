@@ -1,0 +1,57 @@
+; t_smp_f.gxasm: vgx shader test pack, dependent texture read (smp, group 28).
+; Samples texture unit 0 at a fixed coordinate (0.75, 0.25) taken from two
+; literals, so the whole tile shows one texel: with the pack's 2x2 point-
+; sampled texture that is texel (1, 0). Output alpha is forced to 1.
+;
+; Header, sampler tables, texture query block and the last three code lines
+; come from vita-shader-collection's sharp_bilinear_simple_f (public domain,
+; see tools/gxptool/testdata/vita-shader-collection/SOURCES.md). Its uniform,
+; texcoord inputs and coordinate math were replaced by vita2d's color0 input
+; and two literals, so it pairs with vita2d's color_v.
+; Assemble: gxptool asm t_smp_f.gxasm t_smp_f.gxp
+
+.major_version                1
+.minor_version                5
+.sdk_version                  0x310
+.binary_guid                  0
+.source_guid                  0
+.program_flags                0x181005
+.buffer_flags                 0
+.texunit_flags[0]             2
+.texunit_flags[1]             0
+.primary_reg_count            4
+.secondary_reg_count          6
+.temp_reg_count1              0
+.temp_reg_count2              0
+.primary_phase_count          1
+.scratch_buffer_count         0
+.thread_buffer_count          0
+.literal_buffer_count         0
+.data_buffer_count            6
+.texture_buffer_count         0
+.default_uniform_buffer_count 0
+.unk_0x6c                     0x33cc0
+
+.header_extra 00 00 00 00
+
+.fragment_varyings unk0=0 output_reg=0 output_type=1 output_comps=4 texture_count=0
+.input input_word=0x0ed0a00f texture_index=0 iterator_bits=0x30 sampler_bits=0x0
+
+.literal offset=4 data=0x3f400000	; sa4 = u 0.75
+.literal offset=5 data=0x3e800000	; sa5 = v 0.25
+.dep_sampler layout_offset=0 sa_offset=0
+.dep_sampler layout_offset=1 sa_offset=1
+.dep_sampler layout_offset=2 sa_offset=2
+.dep_sampler layout_offset=3 sa_offset=3
+.container index=19 src_offset=0 base_sa_offset=0 size_in_f32=6	; constant block: sampler state sa0..sa3, literals sa4..sa5
+
+.param "s0" category=sampler type=f32 components=4 container=0 semantic=2 semantic_index=0 array_size=1 resource_index=0
+
+.texture_query 02 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+
+.primary
+	phas imm wait_cond=7
+	add.f32 pa0.xy, sa4.xyzw, c0.xxxx
+	smp2d.f16 pa0, pa0, sa0, #0
+	spec u58_55=2 category=2
+	mul.f16 pa0.xyzw, c15.yyyy, pa0.xyz1 skipinv

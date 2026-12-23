@@ -1,0 +1,6 @@
+// expect: a vertex shader must write a POSITION output
+#pragma vertex
+void main(float4 c, out float4 o : COLOR)
+{
+	o = c;
+}

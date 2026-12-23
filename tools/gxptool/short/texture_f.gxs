@@ -1,0 +1,12 @@
+; vita2d's texture_f written from scratch in gxptool short form.
+; The input fetches the texture before the program runs, straight into the
+; output register, so the program itself is a single phase marker.
+.shader fragment
+.gxp 1.4
+.const_reserve 2
+
+.sampler tex
+.input fetch=texcoord0 sampler=tex format=f16 texel=texel
+
+.primary
+	phas imm wait_cond=7

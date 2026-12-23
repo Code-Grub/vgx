@@ -1,0 +1,13 @@
+; Host evaluator test (gxptool eval / evalcmp). Written for vgx, zlib license.
+; tint.gxs without the nop after phas: i0 is held across a gap the thread can
+; be descheduled in (hardware run 6). eval must report a scheduling hazard.
+.shader fragment
+.uniform uTint 4
+.sampler tex
+.input fetch=texcoord0 sampler=tex format=f32 texel=texel
+
+.primary
+	phas imm wait_cond=7
+	pack.f32.f32 i0.xyzw, (texel, texel+2).xyzw skipinv nosched
+	mul.f32 i0.xyzw, uTint.xyzw, i0.xyzw skipinv
+	pack.f16.f32 out.xyzw, (i0, #0).xyzw skipinv

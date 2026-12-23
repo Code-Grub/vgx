@@ -1,0 +1,14 @@
+// ClassiCube's Vita colored_alpha_exp_f (BSD 3-clause, tools/gxptool/testdata/classicube),
+// written as Cg from the disassembly (vcg milestone 4 target). Sony's code
+// computes the fog factor as 1 - density * depth here, not exp(), so the Cg
+// does too (seen once the evaluator could run Sony's alpha test).
+float4 main(float4 vWPos : WPOS, float4 vColor : COLOR, uniform float4 fog_state) : COLOR
+{
+	float4 c = vColor;
+	if (c.a < 0.5)
+		discard;
+	float depth = 1.0 / vWPos.w;
+	float f = saturate(1.0 - fog_state.w * depth);
+	c.rgb = lerp(fog_state.rgb, c.rgb, f);
+	return c;
+}

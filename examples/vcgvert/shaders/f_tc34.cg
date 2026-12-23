@@ -1,0 +1,5 @@
+// f_tc34: TEXCOORD3 and TEXCOORD4, the first one scaled into 0..1.
+float4 main(float2 a : TEXCOORD3, float2 b : TEXCOORD4) : COLOR
+{
+	return float4(a.x * 0.25 + 0.75, a.y, b.x, b.y);
+}

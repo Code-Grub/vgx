@@ -1,0 +1,15 @@
+; vita2d's texture_tint_f written from scratch in gxptool short form.
+.shader fragment
+.gxp 1.4
+.const_reserve 2
+
+.uniform uTintColor 4
+.sampler tex
+.input fetch=texcoord0 sampler=tex format=f32 texel=texel
+
+.primary
+	phas imm wait_cond=7
+	nop nosched
+	pack.f32.f32 i0.xyzw, (texel, texel+2).xyzw skipinv nosched
+	mul.f32 i0.xyzw, uTintColor.xyzw, i0.xyzw skipinv
+	pack.f16.f32 out.xyzw, (i0, #0).xyzw skipinv

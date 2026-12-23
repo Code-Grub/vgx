@@ -1,0 +1,11 @@
+// vcg M4 test pack: && and || chains and ! (predicated tst chains).
+float4 main(float2 uv : TEXCOORD0, float4 c : COLOR, uniform float4 uK) : COLOR
+{
+	float4 r = c;
+	if ((uv.x > 0.25 && uv.y < 0.75) || uv.x + uv.y > 1.5)
+		r.rgb = float3(0.875, 0.25, 0.125);
+	if (!(uv.y > uK.x) && !(uv.x < uK.y))
+		r.b = 0.75;
+	r.a = (uv.x < 0.125 || uv.x > 0.875 || uv.y < 0.125) ? 0.25 : 1.0;
+	return r;
+}

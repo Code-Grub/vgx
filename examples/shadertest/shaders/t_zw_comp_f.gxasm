@@ -1,0 +1,48 @@
+; t_zw_comp_f.gxasm: vgx shader test pack, probe: run 1's test 8 shader, kept
+; byte for byte. exp and log read sa0.z and sa0.w. If an f32 source that is
+; not an internal register only has .x and .y and reads 0 for .z and .w (the
+; explanation of run 1), the output is (rcp 4, rsq 4, exp2 0, log2 0) =
+; (0.25, 0.5, 1.0, -inf), shown as 4080FF00. gxptool now refuses this form,
+; so those two instructions are raw words with the old text in comments.
+; Built from vita2d's color_f header (GXP 1.4, one f32 color input in pa0..pa3,
+; half4 output in pa0). Keeps color_f's GUIDs unless the test says otherwise.
+; Assemble: gxptool asm t_zw_comp_f.gxasm t_zw_comp_f.gxp
+
+.major_version                1
+.minor_version                4
+.sdk_version                  0
+.binary_guid                  0x989d839a
+.source_guid                  0x27145a
+.program_flags                0x1001
+.buffer_flags                 0
+.texunit_flags[0]             0
+.texunit_flags[1]             0
+.primary_reg_count            8
+.secondary_reg_count          4
+.temp_reg_count1              0
+.temp_reg_count2              0
+.primary_phase_count          1
+.scratch_buffer_count         0
+.thread_buffer_count          0
+.literal_buffer_count         0
+.data_buffer_count            4
+.texture_buffer_count         0
+.default_uniform_buffer_count 0
+.unk_0x6c                     0
+
+.fragment_varyings unk0=0 output_reg=0 output_type=1 output_comps=4 texture_count=0
+.input input_word=0x0ed0a00f texture_index=0 iterator_bits=0x30 sampler_bits=0x0
+
+.literal offset=0 data=0x40800000	; sa0 = 4
+.literal offset=1 data=0x40800000	; sa1 = 4
+.literal offset=2 data=0xbf800000	; sa2 = -1
+.literal offset=3 data=0x3fc00000	; sa3 = 1.5
+.container index=19 src_offset=0 base_sa_offset=0 size_in_f32=4	; constant block
+
+.primary
+	phas imm wait_cond=7
+	rcp.f32.f32 pa4.x, sa0.x skipinv nosched
+	rsq.f32.f32 pa4.y, sa0.y skipinv nosched
+	.inst 0x30800e12 0xc0600001	; exp.f32.f32 pa6.x, sa0.z skipinv nosched
+	.inst 0x30800c1a 0xc0600002	; log.f32.f32 pa6.y, sa0.w skipinv nosched
+	pack.f16.f32 pa0.xyzw, (pa4, pa6).xyzw skipinv

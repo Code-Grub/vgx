@@ -1,0 +1,12 @@
+// vcg M4 test pack: the six comparisons as selects (tst.sub.f32 into p0,
+// then predicated moves), a varying against a uniform, against 0.5 (the c12
+// constant) and between two uniforms, both outcomes of each.
+float4 main(float2 uv : TEXCOORD0, float4 c : COLOR, uniform float4 uK) : COLOR
+{
+	float4 r;
+	r.x = uv.x < uK.x ? 1.0 : 0.25;
+	r.y = uv.y >= uK.y ? 0.75 : 0.125;
+	r.z = uv.x > 0.5 ? 0.625 : (uv.y <= 0.5 ? 0.375 : c.b);
+	r.w = (uK.z == 0.5 ? 0.5 : 0.0) + (uK.w != 0.25 ? 0.25 : 0.5);
+	return r;
+}

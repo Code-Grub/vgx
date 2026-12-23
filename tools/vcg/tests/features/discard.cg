@@ -1,0 +1,13 @@
+// M4: discard in nested ifs and after a conditional return (two phases, !p1 kill)
+
+float4 main(float4 c : COLOR, float2 t : TEXCOORD0, uniform float4 u) : COLOR
+{
+	if (c.r > u.x) {
+		if (c.g < 0.5)
+			discard;
+		return c * 2.0;
+	}
+	if (t.x + t.y > 1.0 && c.b <= u.y)
+		discard;
+	return c;
+}

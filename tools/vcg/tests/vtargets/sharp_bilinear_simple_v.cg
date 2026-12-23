@@ -1,0 +1,27 @@
+// vita-shader-collection's sharp_bilinear_simple_v (rsn8887, public
+// domain), written as Cg (vcg test target).
+#pragma gxs .sdk_version 0x310
+#pragma gxs .unk_0x6c 0x33cc0
+
+struct precalc_coord
+{
+	float2 texel;
+	float2 prescale;
+};
+
+struct input
+{
+	float2 video_size;
+	float2 texture_size;
+	float2 output_size;
+};
+
+void main(float4 aPosition : POSITION, out float4 oPosition : POSITION, uniform float4x4 wvp,
+          float2 aTexcoord : TEXCOORD, out float2 oTex : TEXCOORD, uniform input IN,
+          out precalc_coord co : TEXCOORD2)
+{
+	oPosition = mul(aPosition, wvp);
+	oTex = aTexcoord;
+	co.texel = aTexcoord * IN.texture_size;
+	co.prescale = floor(IN.output_size / IN.texture_size);
+}

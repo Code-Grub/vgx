@@ -1,0 +1,22 @@
+; t_scratch_f.gxs: vgx shader test pack, test 13 (SCRATCH FS).
+; Written from scratch in gxptool's short form: no Sony shader underneath.
+; gxptool laid out the uniform table, the constant block, the input
+; descriptor, the register counts, the flags and the GUIDs from the names.
+; The app finds "uTint" by name and sets it, so this also checks that
+; libgxm reads our parameter table.
+;   out = vColor * uTint + bias
+; Assemble: gxptool asm t_scratch_f.gxs t_scratch_f.gxp
+.shader fragment
+.gxp 1.5
+
+.uniform uTint 4
+.literal bias 0.25 0.0 0.125 0.5
+.input iterate=color0 comps=4 name=vColor
+
+.primary
+	phas imm wait_cond=7
+	nop nosched	; keeps i0-i3 safe across the next gap (phas can't carry nosched; hardware run 6)
+	pack.f32.f32 i0.xyzw, (vColor, vColor+2).xyzw skipinv nosched
+	pack.f32.f32 i1.xyzw, (bias, bias+2).xyzw skipinv nosched
+	mad.f32 i0.xyzw, i0.xyzw, uTint.xyzw, i1.xyzw skipinv rpt_mode=3 nosched
+	pack.f16.f32 out.xyzw, (i0, #0).xyzw skipinv

@@ -1,0 +1,29 @@
+; vcgtest_v.gxs: vertex shader for the vcg test pack, written by hand in
+; gxptool short form (same pattern as the shader test pack's t_scratch_v,
+; which passed on hardware). Positions arrive in clip space, so there is no
+; matrix: position = (x, y, 1, 1). The colour and the texcoord pass
+; through; texcoord1 repeats texcoord0 for shaders that read TEXCOORD1.
+; The nop nosched after phas keeps i0 from being lost between the first
+; two instructions (see the vcg README, "Scheduling"; added after run 6).
+.shader vertex
+.gxp 1.5
+
+.attribute aPosition 3
+.attribute aColor 4
+.attribute aTexcoord 2
+.output position
+.output color0
+.output texcoord0 2
+.output texcoord1 2
+
+.primary
+	phas imm wait_cond=7
+	nop nosched
+	mul.f32 i0.xyzw, aPosition.xy11, c1.yyyy skipinv nosched
+	mov.f32 position.xy, i0.xyzw skipinv nosched
+	mov.f32 position+2.xy, i0.zwzw skipinv nosched
+	mov.f32 color0.xy, aColor.xyzw skipinv nosched
+	mov.f32 color0+2.xy, aColor+2.xyzw skipinv nosched
+	mov.f32 texcoord0.xy, aTexcoord.xyzw skipinv
+	mov.f32 texcoord1.xy, aTexcoord.xyzw skipinv
+	spec u58_55=6 category=2 u51_0=0x75000a0200000

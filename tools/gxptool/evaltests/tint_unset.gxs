@@ -1,0 +1,13 @@
+; Host evaluator test (gxptool eval / evalcmp). Written for vgx, zlib license.
+; reads i2, which nothing writes: eval must refuse it
+.shader fragment
+.uniform uTint 4
+.sampler tex
+.input fetch=texcoord0 sampler=tex format=f32 texel=texel
+
+.primary
+	phas imm wait_cond=7
+	nop nosched
+	pack.f32.f32 i0.xyzw, (texel, texel+2).xyzw skipinv nosched
+	mul.f32 i0.xyzw, uTint.xyzw, i2.xyzw skipinv
+	pack.f16.f32 out.xyzw, (i0, #0).xyzw skipinv

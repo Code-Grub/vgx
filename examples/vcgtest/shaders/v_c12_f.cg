@@ -1,0 +1,8 @@
+// 0.5 as src2 from the built-in constant table (c12.xxxx, as Sony uses it)
+// on all four lanes, and a function-like macro.
+#define SCALE(x, k) ((x) * (k))
+
+float4 main(float4 vColor : COLOR) : COLOR
+{
+	return SCALE(vColor, 0.5) + float4(0.125, 0.125, 0.125, 0.25);
+}

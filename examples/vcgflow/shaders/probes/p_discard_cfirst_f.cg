@@ -1,0 +1,11 @@
+// vcg M4 pack, run 22 probe: test 7's circle with a second vec4 uniform
+// (all ones), so the uniforms take 8 words and vcg puts the constant block
+// (the kill's control word first) at sa0 and the uniforms after it, the
+// layout the lit sphere now uses.
+float4 main(float2 uv : TEXCOORD0, float4 c : COLOR, uniform float4 uK, uniform float4 uT) : COLOR
+{
+	float2 d = uv - 0.5;
+	if (dot(d, d) > uK.x)
+		discard;
+	return c * float4(uv, 1.0, 1.0) * uT;
+}

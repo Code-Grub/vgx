@@ -1,0 +1,6 @@
+// expect: #error stop here
+#define FOO 1
+#if FOO == 1
+#error stop here
+#endif
+float4 main(float4 c : COLOR) : COLOR { return c; }

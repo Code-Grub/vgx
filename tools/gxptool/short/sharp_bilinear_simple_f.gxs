@@ -1,0 +1,35 @@
+; vita-shader-collection's sharp_bilinear_simple_f (public domain) written
+; from scratch in short form: a dependent texture read (smp2d in the code).
+.shader fragment
+.gxp 1.5
+.sdk_version 0x310
+.unk_0x6c 0x33cc0
+.program_flags 0x181005         ; bit 2 set in the original; meaning unknown
+
+.uniform IN.texture_size 2
+.sampler s0 dependent
+.literal mhalf -0.5
+.input iterate=texcoord2 comps=2 name=texel_pos
+.input iterate=texcoord3 comps=2 name=scale
+
+.secondary
+	rcp.f32.f32 IN_texture_size.x, IN_texture_size.x skipinv
+	rcp.f32.f32 IN_texture_size.y, IN_texture_size.y skipinv end
+
+.primary
+	phas imm wait_cond=7
+	frc.f32 r6.xy, texel_pos.xyzw, texel_pos.xyzw
+	add.f32 r4.xy, r6.xyzw, mhalf.xxxx
+	rcp.f32.f32 r0.x, scale.x
+	rcp.f32.f32 r0.y, scale.y
+	mad2.f32 r2.xy, r0.xyzw, c12.xxxx, c12.xxxx s1mod=1
+	min.f32 r0.xy, r2.xyzw, r4.xyzw
+	max.f32 r0.xy, r2.xyzw, r0.xyzw s1mod=1
+	add.f32 r0.xy, r0.xyzw, r4.xyzw s1mod=1
+	add.f32 texel_pos.xy, r6.xyzw, texel_pos.xyzw s1mod=1
+	mad2.f32 texel_pos.xy, scale.xyzw, r0.xyzw, texel_pos.xyzw
+	add.f32 texel_pos.xy, texel_pos.xyzw, c12.xxxx
+	mul.f32 texel_pos.xy, IN_texture_size.xyzw, texel_pos.xyzw
+	smp2d.f16 out, texel_pos, s0, #0
+	spec u58_55=2 category=2
+	mul.f16 out.xyzw, c15.yyyy, out.xyz1 skipinv

@@ -1,0 +1,13 @@
+// #include, function-like macros, #ifndef/#else and a comment inside a
+// directive line.
+#include "inc/common.h"
+#ifndef SCALE
+#error SCALE should come from inc/common.h
+#else
+#define K 0.5 /* not 0.5f, to test the comment */
+#endif
+
+float4 main(float4 vColor : COLOR) : COLOR
+{
+	return SCALE(vColor, K) + SCALE(HALF_GREY, 0.25);
+}

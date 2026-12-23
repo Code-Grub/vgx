@@ -1,0 +1,12 @@
+// struct uniforms (kept as IN.member in the parameter table) and a struct
+// of outputs whose semantics follow the parameter's (TEXCOORD1, 2)
+struct input { float2 video_size; float2 texture_size; float2 output_size; };
+struct coords { float2 texel; float2 scale; };
+
+void main(float4 aPosition : POSITION, float2 aTexcoord : TEXCOORD, uniform float4x4 wvp, uniform input IN,
+          out float4 vPosition : POSITION, out coords c : TEXCOORD1)
+{
+	vPosition = mul(aPosition, wvp);
+	c.texel = aTexcoord * IN.texture_size;
+	c.scale = floor(IN.output_size / IN.video_size);
+}

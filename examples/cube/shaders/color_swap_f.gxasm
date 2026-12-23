@@ -1,0 +1,42 @@
+; color_swap_f: vita2d's color_f with red and blue swapped, for the first
+; hardware test of gxptool's assembler. Everything else, GUIDs included,
+; is unchanged from color_f.gxp.
+;   gxptool asm color_swap_f.gxasm color_swap_f.gxp
+;
+; color_f.gxp, disassembled by gxptool
+; fragment program. Offsets, counts and size are computed when assembling.
+
+.major_version                1
+.minor_version                4
+.sdk_version                  0	; named only: 0 in all samples
+.binary_guid                  0x989d839a	; UNKNOWN: likely a hash; how it is made and whether libgxm checks it is unknown
+.source_guid                  0x27145a	; UNKNOWN: likely a hash of the source; unknown
+.program_flags                0x1001	; named only: bit 0 = fragment is confirmed; other bits see below
+.buffer_flags                 0	; named only: 2 bits per buffer per Vita3K; 0x10000000 (buffer 14 = default uniforms, mode 1) whenever uniforms exist, 0 otherwise
+.texunit_flags[0]             0	; named only: 4 bits per texture unit per Vita3K; 1 on both texture fragment samples (non-dependent read fits)
+.texunit_flags[1]             0	; named only
+.primary_reg_count            4	; named only: PA registers
+.secondary_reg_count          2	; named only: SA registers
+.temp_reg_count1              0	; named only
+.temp_reg_count2              0	; named only: temps for programmable blending phase
+.primary_phase_count          1	; named only
+.scratch_buffer_count         0	; named only
+.thread_buffer_count          0	; named only
+.literal_buffer_count         0	; named only: 0 in all samples; nonzero is rejected for now
+.data_buffer_count            2	; named only: 2 in all samples; container 19 is also 2 f32 wide in all
+.texture_buffer_count         0	; named only
+.default_uniform_buffer_count 0	; named only: matches container 14's size_in_f32 in samples
+.unk_0x6c                     0	; UNKNOWN: Vita3K: compiler_version; here it equals default_uniform_buffer_count in all samples
+
+.fragment_varyings unk0=0 output_reg=0 output_type=1 output_comps=4 texture_count=0
+.input input_word=0x0ed0a00f texture_index=0 iterator_bits=0x30 sampler_bits=0x0
+
+.container index=19 src_offset=0 base_sa_offset=0 size_in_f32=2	; constant block
+
+.primary
+	phas imm wait_cond=7                                         ; fa440700 00000000
+	; Hardware test: the original line was
+;   pack.f16.f32 pa0.xyzw, (pa0, pa2).xyzw skipinv
+; The pair (pa0, pa2) holds the colour varying as r, g (pa0, pa1) and
+; b, a (pa2, pa3). Selecting .zyxw writes b, g, r, a: red and blue swap.
+	pack.f16.f32 pa0.xyzw, (pa0, pa2).zyxw skipinv

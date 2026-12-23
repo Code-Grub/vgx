@@ -1,0 +1,12 @@
+// vcg M4 test pack: rsqrt, exp, log and pow (rsq, exp2 and log2 on the
+// hardware, scaled by constants).
+float4 main(float2 uv : TEXCOORD0, float4 c : COLOR, uniform float4 u) : COLOR
+{
+	float x = uv.x * 0.9 + 0.05;
+	float y = uv.y * 0.9 + 0.05;
+	float a = rsqrt(x + 0.25) * 0.5;
+	float b = exp(-2.0 * y);
+	float d = log(1.0 + 1.5 * x) * 0.8;
+	float e = pow(y, u.x);
+	return float4(a, b, d, e);
+}

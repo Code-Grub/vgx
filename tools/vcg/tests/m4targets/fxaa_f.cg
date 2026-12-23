@@ -1,0 +1,64 @@
+// vita-shader-collection's fxaa_f (Armin Ronacher, BSD 3-clause, see
+// tools/gxptool/testdata/vita-shader-collection/SOURCES.md), written as Cg
+// in the shape of the geeks3d FXAA it is based on (vcg milestone 4 target:
+// four texture reads at computed coordinates, comparisons, || and an if).
+#define FXAA_REDUCE_MIN (1.0 / 128.0)
+#define FXAA_REDUCE_MUL (1.0 / 8.0)
+#define FXAA_SPAN_MAX 8.0
+
+struct input
+{
+	float2 video_size;
+	float2 texture_size;
+	float2 output_size;
+};
+
+float4 fxaa(sampler2D tex, float2 fragCoord, float2 resolution, float2 v_rgbNW, float2 v_rgbNE,
+            float2 v_rgbSW, float2 v_rgbSE, float2 v_rgbM)
+{
+	float4 color;
+	float2 inverseVP = float2(1.0 / resolution.x, 1.0 / resolution.y);
+	float3 rgbNW = tex2D(tex, v_rgbNW).xyz;
+	float3 rgbNE = tex2D(tex, v_rgbNE).xyz;
+	float3 rgbSW = tex2D(tex, v_rgbSW).xyz;
+	float3 rgbSE = tex2D(tex, v_rgbSE).xyz;
+	float4 texColor = tex2D(tex, v_rgbM);
+	float3 rgbM = texColor.xyz;
+	float3 luma = float3(0.299, 0.587, 0.114);
+	float lumaNW = dot(rgbNW, luma);
+	float lumaNE = dot(rgbNE, luma);
+	float lumaSW = dot(rgbSW, luma);
+	float lumaSE = dot(rgbSE, luma);
+	float lumaM = dot(rgbM, luma);
+	float lumaMin = min(lumaM, min(min(lumaNW, lumaNE), min(lumaSW, lumaSE)));
+	float lumaMax = max(lumaM, max(max(lumaNW, lumaNE), max(lumaSW, lumaSE)));
+
+	float2 dir;
+	dir.x = -((lumaNW + lumaNE) - (lumaSW + lumaSE));
+	dir.y = ((lumaNW + lumaSW) - (lumaNE + lumaSE));
+
+	float dirReduce = max((lumaNW + lumaNE + lumaSW + lumaSE) * (0.25 * FXAA_REDUCE_MUL), FXAA_REDUCE_MIN);
+	float rcpDirMin = 1.0 / (min(abs(dir.x), abs(dir.y)) + dirReduce);
+	dir = min(float2(FXAA_SPAN_MAX, FXAA_SPAN_MAX), max(float2(-FXAA_SPAN_MAX, -FXAA_SPAN_MAX), dir * rcpDirMin)) *
+	      inverseVP;
+
+	float3 rgbA = 0.5 * (tex2D(tex, fragCoord * inverseVP + dir * (1.0 / 3.0 - 0.5)).xyz +
+	                     tex2D(tex, fragCoord * inverseVP + dir * (2.0 / 3.0 - 0.5)).xyz);
+	float3 rgbB = rgbA * 0.5 + 0.25 * (tex2D(tex, fragCoord * inverseVP + dir * -0.5).xyz +
+	                                   tex2D(tex, fragCoord * inverseVP + dir * 0.5).xyz);
+
+	float lumaB = dot(rgbB, luma);
+	if ((lumaB < lumaMin) || (lumaB > lumaMax))
+		color = float4(rgbA, texColor.a);
+	else
+		color = float4(rgbB, texColor.a);
+	return color;
+}
+
+float4 main(float2 vUv : TEXCOORD0, float2 v_rgbNW : TEXCOORD1, float2 v_rgbNE : TEXCOORD2,
+            float2 v_rgbSW : TEXCOORD3, float2 v_rgbSE : TEXCOORD4, float2 v_rgbM : TEXCOORD5,
+            uniform sampler2D iChannel0, uniform input IN) : COLOR
+{
+	float2 fragCoord = vUv * IN.video_size;
+	return fxaa(iChannel0, fragCoord, IN.video_size, v_rgbNW, v_rgbNE, v_rgbSW, v_rgbSE, v_rgbM);
+}

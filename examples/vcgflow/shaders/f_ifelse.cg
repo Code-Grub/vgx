@@ -1,0 +1,13 @@
+// vcg M4 test pack: if / else if / else on values known only when the
+// shader runs (if-conversion into predicated moves).
+float4 main(float2 uv : TEXCOORD0, float4 c : COLOR, uniform float4 uA, uniform float4 uB) : COLOR
+{
+	float4 r = c;
+	if (uv.x > uv.y)
+		r = uA;
+	else if (uv.y > 0.75)
+		r.rg = uB.gr;
+	else
+		r = r * 0.5 + uB * 0.25;
+	return r;
+}

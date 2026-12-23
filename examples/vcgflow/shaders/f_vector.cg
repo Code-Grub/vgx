@@ -1,0 +1,8 @@
+// vcg M4 test pack: normalize, length, sqrt, exp2, smoothstep, reflect.
+float4 main(float2 uv : TEXCOORD0, float4 c : COLOR, uniform float4 u) : COLOR
+{
+	float3 n = normalize(float3(uv - 0.5, u.x));
+	float l = length(uv - 0.5);
+	float3 r = reflect(float3(0.0, 0.0, -1.0), n);
+	return float4(n.x * 0.5 + 0.5, r.y * 0.5 + 0.5, smoothstep(0.1, 0.6, l), sqrt(uv.x) * exp2(-uv.y));
+}
