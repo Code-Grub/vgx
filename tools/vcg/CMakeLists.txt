@@ -111,7 +111,7 @@ file(GLOB FEATURES ${CMAKE_CURRENT_SOURCE_DIR}/tests/features/*.cg)
 foreach(src ${FEATURES})
   get_filename_component(stem ${src} NAME_WE)
   add_test(NAME feature_${stem} COMMAND vcg ${src} -o ${CMAKE_CURRENT_BINARY_DIR}/${stem}.gxs)
-  add_test(NAME feature_${stem}_matches COMMAND ${CMAKE_COMMAND} -E compare_files
+  add_test(NAME feature_${stem}_matches COMMAND ${CMAKE_COMMAND} -E compare_files --ignore-eol
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/expected/${stem}.gxs ${CMAKE_CURRENT_BINARY_DIR}/${stem}.gxs)
   set_tests_properties(feature_${stem}_matches PROPERTIES DEPENDS feature_${stem})
   add_test(NAME eval_${stem} COMMAND vcg ${src} --eval)
@@ -174,9 +174,9 @@ foreach(src ${BPACK_SRC})
   add_test(NAME beval_${stem} COMMAND vcg ${src} --eval)
 endforeach()
 
-# vgx2d's own shaders (shaders/vgx2d_*.cg), committed as .gxp files and
-# embedded in the library.
-file(GLOB LIB2D_SRC ${ROOT}/shaders/vgx2d_*.cg)
+# The library's own shaders (shaders/vgx2d_*.cg, shaders/vgx_splash_*.cg),
+# committed as .gxp files and embedded in the library.
+file(GLOB LIB2D_SRC ${ROOT}/shaders/vgx2d_*.cg ${ROOT}/shaders/vgx_splash_*.cg)
 foreach(src ${LIB2D_SRC})
   get_filename_component(stem ${src} NAME_WE)
   add_test(NAME lib_${stem} COMMAND vcg ${src} --check ${ROOT}/shaders/${stem}.gxp)

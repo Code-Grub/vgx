@@ -83,11 +83,15 @@ int sceGxmSetFragmentTexture(SceGxmContext *c, unsigned int i, const SceGxmTextu
 static float g_ub[2][64];
 int sceGxmReserveVertexDefaultUniformBuffer(SceGxmContext *c, void **b) { (void)c; g.reserveVertex++; *b = g_ub[0]; return 0; }
 int sceGxmReserveFragmentDefaultUniformBuffer(SceGxmContext *c, void **b) { (void)c; g.reserveFragment++; *b = g_ub[1]; return 0; }
+void (*standin_draw_hook)(SceGxmPrimitiveType, SceGxmIndexFormat, const void *, unsigned int);
+
 int sceGxmDraw(SceGxmContext *c, SceGxmPrimitiveType pr, SceGxmIndexFormat f, const void *i, unsigned int n)
 {
 	(void)c; (void)pr; (void)f; (void)i; (void)n;
 	g.draw++;
 	memcpy(g.vertexUniforms, g_ub[0], sizeof(g.vertexUniforms));
+	if (standin_draw_hook)
+		standin_draw_hook(pr, f, i, n);
 	if (g.drawLogCount < STANDIN_DRAW_LOG) {
 		unsigned int k = g.drawLogCount;
 		g.drawLog[k].stream0 = g.stream[0];

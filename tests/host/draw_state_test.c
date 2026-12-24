@@ -12,6 +12,23 @@
 #include <string.h>
 #include "standins.h"
 
+/* A frame pool for held draws (batching is off in this test, so it stays
+ * unused; vgx_draw.c links to it). */
+static uint8_t g_pool[4096];
+static size_t g_poolUsed;
+
+void *vgxi_FrameReserve(size_t align, size_t *avail)
+{
+	size_t start = (g_poolUsed + align - 1) & ~(align - 1);
+	*avail = start < sizeof(g_pool) ? sizeof(g_pool) - start : 0;
+	return *avail ? g_pool + start : NULL;
+}
+
+void vgxi_FrameCommit(const void *end)
+{
+	g_poolUsed = (size_t)((const uint8_t *)end - g_pool);
+}
+
 /* ---------------------------------------------------------------- tests */
 
 static int g_fail;

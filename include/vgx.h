@@ -92,6 +92,19 @@ typedef struct {
 	unsigned int vertexRingSize;
 	unsigned int fragmentRingSize;
 	unsigned int fragmentUsseRingSize;
+	/* Where the VDM, vertex and fragment ring buffers live. The GPU reads
+	 * them for every draw (the vertex and fragment rings hold each draw's
+	 * uniforms). Default VGX_MEM_RAM. vitaGL uses VRAM; on hardware the
+	 * two timed the same in every bench scene. */
+	vgxMemType ringMemory;
+	/* Where per-frame memory (vgxFrameAlloc, vgx2d's vertices) lives.
+	 * Default VGX_MEM_RAM; VRAM timed the same on hardware. */
+	vgxMemType frameMemory;
+	/* 0 (default): vgxInit ends by showing the Vita GX start-up splash
+	 * (vgx_splash.h, default settings: about 3 seconds, X / O / START skip
+	 * it). 1: no splash; a game can still call vgxSplashRun itself, for
+	 * example with its own style or length. */
+	int noSplash;
 } vgxInitParams;
 
 /* Fill params with the defaults. */
@@ -182,7 +195,8 @@ int vgxFrameDrawOn(vgxRenderTarget *target);
  * queued for display when that scene ended. */
 void vgxFrameEnd(void);
 
-/* Frames handed to the display queue since vgxInit. */
+/* Frames handed to the display queue since vgxInit returned (the
+ * start-up splash's own frames are not counted). */
 uint32_t vgxGetFrameCount(void);
 
 /* Per-frame GPU memory for data used only by this frame's draws, such as
@@ -261,8 +275,9 @@ typedef enum {
 /* A vertex and fragment shader pair, patched for one vertex layout. GXM
  * bakes blending into the fragment program, so the program keeps one
  * fragment variant per blend setting it has been drawn with (up to
- * VGX_PROGRAM_VARIANTS). Uniforms are kept in CPU copies and uploaded on
- * every draw, so a value set once stays until changed.
+ * VGX_PROGRAM_VARIANTS). Uniforms are kept in CPU copies and uploaded
+ * when a draw needs them (see vgxSetUniformSkip), so a value set once
+ * stays until changed.
  * Treat the fields as private. */
 typedef struct {
 	const SceGxmProgram *vertexGxp;
@@ -283,6 +298,8 @@ typedef struct {
 	void *uniforms[2];              /* CPU copies, by vgxStage */
 	unsigned int uniformBytes[2];   /* bytes uploaded per draw */
 	unsigned int samplerMask;       /* fragment texture units it samples */
+	uint16_t strides[VGX_MAX_STREAMS]; /* from the layout */
+	unsigned int uniformDirty;      /* bit per stage: changed since upload */
 } vgxProgram;
 
 /* Register both .gxp programs and create the vertex program for layout,
@@ -479,6 +496,87 @@ int vgxDrawArrays(SceGxmPrimitiveType prim, unsigned int first, unsigned int cou
 /* Draw with an index buffer in GPU memory. */
 int vgxDrawElements(SceGxmPrimitiveType prim, SceGxmIndexFormat format,
                     const void *indices, unsigned int count);
+
+/* ------------------------------------------------------------------ */
+/* Draw batching and uniform skip                                      */
+/* ------------------------------------------------------------------ */
+
+/* Default size limits of vgxSetBatchLimits. */
+#define VGX_BATCH_DEFAULT_MAX       256
+#define VGX_BATCH_DEFAULT_MAX_COPY  32
+
+/* Join small draws into one GPU draw. Off by default.
+ *
+ * With it on, a triangle draw (list, strip or fan) of up to the size
+ * limit is held back. The next draw joins it when nothing it depends on
+ * changed in between: the same program and textures, no state call that
+ * changes blend, depth, cull, viewport or scissor, no uniform of the
+ * program set to a new value (setting the same value is fine), and its
+ * vertex streams are the held draw's or the same buffers further on by a
+ * whole number of vertices (so draws from one big vertex buffer, or from
+ * vgxFrameAlloc blocks one after another with a stride that is a
+ * multiple of 16, join). Anything else sends the held draw first. A held
+ * draw that nothing joined goes out exactly as without batching.
+ * The picture is the same: triangles keep their order and winding.
+ *
+ * Joined draws become one 16-bit indexed triangle list in the frame's
+ * memory (vgxFrameAlloc), except runs of triangle-list vgxDrawArrays
+ * over the next vertices, which need no index writes at all.
+ *
+ * A held draw's errors from sceGxmDraw are not returned (draws return 0
+ * once held). Raw GXM calls need vgxGetContext as before, which sends a
+ * held draw first. */
+void vgxSetBatching(int enable);
+
+/* maxIndices: draws with more vertices or indices go out alone (0 = the
+ * default, 256). maxCopyIndices: vgxDrawElements draws are only held up
+ * to this many indices, because joining them reads the indices back from
+ * GPU memory, which is slow for the CPU (default 32; 0 holds none). */
+void vgxSetBatchLimits(unsigned int maxIndices, unsigned int maxCopyIndices);
+
+/* Skip uploading uniforms again when a draw uses the same program as
+ * the draw before it and none of its uniform values changed since (set
+ * the same value is not a change). GXM then keeps reading the last
+ * upload. On by default since hardware runs 25 and 26 (same pictures;
+ * 12 to 21% less CPU per frame when values repeat, within 1% when they
+ * change every draw). vgxSetUniformSkip(0) uploads at every draw. */
+void vgxSetUniformSkip(int enable);
+
+/* ------------------------------------------------------------------ */
+/* Profiler                                                            */
+/* ------------------------------------------------------------------ */
+
+/* Only in a vgx built with the CMake option VGX_PROFILE (off by default);
+ * otherwise vgxProfileGet returns -1 and the overlay never shows, and the
+ * draw path carries no profiling code at all.
+ *
+ * A frame runs from one vgxFrameBegin to the next. gpuWaitMs is the part
+ * vgxFrameBegin spent waiting for the GPU to finish an older frame (with
+ * vsync on, that includes waiting for the display): a high wait means the
+ * GPU or vsync sets the pace, a low one means the CPU does. Times are
+ * averages over 30 frames; counts are the last finished frame's. */
+typedef struct {
+	float fps;
+	float frameMs;       /* vgxFrameBegin to vgxFrameBegin */
+	float gpuWaitMs;     /* waiting in vgxFrameBegin */
+	float cpuMs;         /* frameMs - gpuWaitMs */
+	unsigned int drawCalls;      /* vgxDrawArrays / vgxDrawElements calls */
+	unsigned int gpuDraws;       /* GPU draws they made (after batching) */
+	unsigned int merged;         /* draws joined into another by batching */
+	unsigned int uniformUploads; /* uniform buffers uploaded */
+	unsigned int uniformSkips;   /* uploads the uniform skip saved */
+	unsigned int frameMemBytes;  /* vgxFrameAlloc memory used */
+	unsigned int frames;         /* frames counted since vgxInit */
+} vgxProfileStats;
+
+/* Returns 0 and fills out, or -1 when vgx was built without VGX_PROFILE. */
+int vgxProfileGet(vgxProfileStats *out);
+
+/* Show the numbers in a small panel at the top left of the screen. It is
+ * drawn with vgx2d at vgxFrameEnd, when the scene open then is the
+ * screen's, and leaves the draw state, vgx2d's settings and all counts as
+ * they were. Hidden by default. */
+void vgxProfileShowOverlay(int show);
 
 #ifdef __cplusplus
 }

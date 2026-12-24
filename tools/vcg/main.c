@@ -31,6 +31,19 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* Shader sources saved on Windows end their lines with CR LF: drop the CR
+ * of each pair so the text reads the same as with LF alone. */
+static void strip_cr(char *s, size_t *len)
+{
+	char *d = s;
+	for (const char *r = s; *r; r++)
+		if (!(r[0] == '\r' && r[1] == '\n'))
+			*d++ = *r;
+	*d = 0;
+	if (len)
+		*len = (size_t)(d - s);
+}
+
 static char *load(const char *path, size_t *len)
 {
 	FILE *f = fopen(path, "rb");
@@ -268,6 +281,8 @@ int main(int argc, char **argv)
 		return 2;
 	}
 	char *text = load(in, NULL), *gxs = NULL, err[512];
+	if (text)
+		strip_cr(text, NULL);
 	if (!text)
 		return 1;
 	go.source_name = base_name(in);

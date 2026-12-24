@@ -67,6 +67,14 @@ void vgxi_FlushPending(void);
  * last looked. */
 unsigned int vgxi_StateSerial(void);
 
+/* Uniform values (vgx_program.c tells vgx_draw.c). Tracking compares
+ * new values with the CPU copy and reports real changes; on while
+ * batching or the uniform skip is on. */
+void vgxi_TrackUniforms(int on);
+void vgxi_UniformChanged(vgxProgram *prog, unsigned int stage);
+/* Send a held draw (batching), if any; leaves other pending work. */
+void vgxi_FlushHeldDraw(void);
+
 /* Per-frame memory, for a writer that doesn't know its size up front:
  * the free space of the frame's pool from the next align boundary (NULL
  * and 0 outside a frame or when full), then commit how far was used.

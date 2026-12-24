@@ -1,7 +1,8 @@
 # Hardware results
 
 Every part of vgx was run on a real PS Vita before it was called done,
-and the whole release build ran once more before release (run 24).
+and the whole release build ran once more before release (run 24, and
+again with the speed features and the default splash in run 33).
 Test console: PS Vita, firmware 3.65 (HENkaku), apps installed with
 VitaShell. December 22 and 23, 2026. Each pack checks itself and writes
 `results.txt` to `ux0:data/vgx/<TITLEID>/`; how to run them and what each
@@ -11,18 +12,21 @@ test means is in `docs/testing.md`.
 
 | Pack | Title ID | Final result | Run |
 |---|---|---|---|
-| Cube demo | VGXC00001 | runs at 60 fps | 1 |
+| Cube demo (with the default splash) | VGXC00001 | runs at 60 fps | 1, 31, 33 |
 | Cube demo, red/blue swap shader | VGXC00002 | pass | 1 |
-| Shader test pack (gxptool) | VGXT00001 | 18 of 18 | 9 |
-| Stage 2: buffers, textures, programs, state | VGXS00001 | 15 of 15 | 4, again in 16 and 17 |
-| Render to texture | VGXR00001 | 11 of 11 | 5, again in 16 and 17 |
-| vcg fragment shaders | VGXV00001 | 18 of 18 | 8, again in 16 and 17 |
-| vcg vertex shaders | VGXW00001 | 23 of 23 | 12, again in 16 and 17 |
-| Bench, vgx | VGXB00001 | all 14 scenes | 14 to 17 |
-| Bench, vitaGL (comparison only) | VGXB00002 | all 7 scenes | 15 to 17 |
-| 2D API (vgx2d) | VGXD00001 | 20 of 20 | 17 |
-| vcg control flow and maths | VGXF00001 | 18 of 18 | 22 |
-| Maths (vgx_math, NEON) | VGXM00001 | 18 of 18 | 23 |
+| Shader test pack (gxptool) | VGXT00001 | 18 of 18 | 9, 31, 33 |
+| Stage 2: buffers, textures, programs, state | VGXS00001 | 15 of 15 | 4, 16, 17, 31, 33 |
+| Render to texture | VGXR00001 | 11 of 11 | 5, 16, 17, 31, 33 |
+| vcg fragment shaders | VGXV00001 | 18 of 18 | 8, 16, 17, 31, 33 |
+| vcg vertex shaders | VGXW00001 | 23 of 23 | 12, 16, 17, 31, 33 |
+| Bench, vgx | VGXB00001 | all 14 scenes | 14 to 17, 31, 33 |
+| Bench, vitaGL (comparison only) | VGXB00002 | all 7 scenes | 15 to 17, 31 |
+| 2D API (vgx2d) | VGXD00001 | 20 of 20 | 17, 31, 33 |
+| vcg control flow and maths | VGXF00001 | 18 of 18 | 22, 31, 33 |
+| Maths (vgx_math, NEON) | VGXM00001 | 18 of 18 | 23, 31, 33 |
+| Speed features (batching, uniform skip) | VGXP00001 | 7 of 7 scenes | 25, 26, 31, 33 |
+| Speed features with the profiler | VGXP00001 | 8 of 8 scenes | 25, 26, 31, 33 |
+| Start-up splash | VGXL00001 | 5 of 5 | 27, 31, 33 |
 
 ## Numbers worth knowing
 
@@ -34,6 +38,16 @@ test means is in `docs/testing.md`.
   vgx uses 23% to 47% less CPU time in every scene that draws. With one
   draw per sprite (2,000 sprites), vgx takes 11.0 ms a frame against
   vitaGL's 14.5 ms.
+- **Bench again (run 28, with the uniform skip on):** vgx uses 25% to 64%
+  less CPU in every scene that draws; 2,000 sprites one draw each take
+  9.27 ms a frame against 14.83 ms. Where the GPU is the limit vgx is 1 to
+  3% slower. Runs 28 to 30 moved vgx's rings, per-frame memory, buffers,
+  texture and depth buffer into VRAM, where vitaGL keeps them: none of it
+  changed the times by more than 1%.
+- **Final passes (runs 31 and 33):** all 13 apps pass from the release build, the
+  bench draws the same pictures as before, and against vitaGL in the same
+  session vgx is at most 1.3% slower where the GPU is the limit and 3% to
+  50% faster everywhere else, with 23% to 64% less CPU.
 - **vgx2d (run 17):** 2,000 sprites drawn one call each cost 1.79 ms of
   CPU a frame, down from 6.85 ms with one draw per sprite. Text costs
   about 0.56 µs a glyph; a rotated sprite about 2.2 µs.

@@ -28,6 +28,12 @@ host_test(draw_state_test draw_state_test.c
   ${ROOT}/src/vgx_draw.c ${ROOT}/src/vgx_program.c)
 add_test(NAME draw_state COMMAND draw_state_test)
 
+# Draw batching and the uniform skip: batched and plain runs give the
+# same triangles; which draws upload uniforms.
+host_test(batch_test batch_test.c
+  ${ROOT}/src/vgx_draw.c ${ROOT}/src/vgx_program.c ${ROOT}/src/vgx_texture.c)
+add_test(NAME batch COMMAND batch_test)
+
 # vgx2d on the real draw path, with the real default font data.
 host_test(sprite2d_test sprite2d_test.c
   ${ROOT}/src/vgx_2d.c ${ROOT}/src/vgx_font8x16.c

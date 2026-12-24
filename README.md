@@ -29,9 +29,21 @@ vgx sits on. License: zlib.
   `vgxDrawArrays` / `vgxDrawElements`. Raw `sceGxm*` calls still work
   in between.
 - **Render to texture:** draw into a texture and use it in the same frame.
+- **Speed switches (hardware runs 25 and 26):** `vgxSetUniformSkip` (on
+  by default) stops re-uploading shader values that didn't change, and
+  `vgxSetBatching` (opt-in) joins small draws that change nothing in
+  between into one GPU draw, backing off when nothing joins. Both give the
+  same picture as plain draws. A
+  profiler (CMake option `VGX_PROFILE`) shows frame time, GPU wait, draw
+  counts and skipped uploads on screen; without the option it isn't in
+  the library at all.
 - **vgx2d:** batched sprites, sprite sheets, rectangles, lines, colored
   quads and bitmap text with a built-in 8x16 font. Up to 10,000 quads go
   to the GPU in one draw, and 2D and 3D draws mix in order.
+- **Start-up splash:** `vgxInit` shows the Vita GX logo in 3D, lit and
+  spinning, for about 3 seconds (X, O or START skip it). Set `noSplash`
+  in `vgxInitParams` to leave it out, or to play it yourself in the
+  settle style or another length. Passed on a Vita.
 - **vgx_math:** vectors, 4x4 matrices and quaternions, with NEON versions
   of everything that works on whole matrices or arrays and a plain C
   fallback.
@@ -46,17 +58,22 @@ vgx sits on. License: zlib.
 ## Tested on real hardware
 
 Every feature above passed on a PS Vita (firmware 3.65) before it was
-called done: 24 hardware runs across 12 test apps, the last one a run of
-the whole release build, and every app passes in full. Highlights:
+called done: 33 hardware runs across 14 test apps, and every app passes
+in full. Highlights:
 
 | | vgx | vitaGL |
 |---|---|---|
 | CPU cost of one textured cube draw | 2.39 µs | about 4.7 µs |
 | One sprite with its 4 vertices | 3.58 µs | 7.23 µs |
-| Frame with 2,000 sprites drawn one at a time | 11.0 ms | 14.5 ms |
-| CPU time in scenes that draw | 23% to 47% less | |
+| Frame with 2,000 sprites drawn one at a time | 9.27 ms | 14.83 ms |
+| CPU time in scenes that draw | 25% to 64% less | |
+| Frame time where the GPU is the limit | up to 3% slower | |
 
-Both builds of the bench draw byte-for-byte identical pictures. A NEON
+Both builds of the bench draw byte-for-byte identical pictures. The CPU
+time vgx saves is time a game gets back; where a scene is limited by the
+GPU rather than the CPU, vgx is not faster than vitaGL, and in the bench
+it is 1 to 3% slower (run 28; moving its buffers, textures, rings or
+depth into VRAM as vitaGL does made no difference). A NEON
 4x4 matrix multiply takes 260 ns against 1,322 ns in C. Full results,
 and the hardware quirks the runs uncovered: `docs/hardware-results.md`.
 
@@ -70,12 +87,20 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j4
 ```
 
-This builds `build/libvgx.a` and every example as a `.vpk`. Add
+This builds `build/libvgx.a` and every example as a `.vpk`.
+
+If vita-elf-create fails with no message (exit code 127, or 0xC0000374
+on Windows), it is a VitaSDK bug, not your code: when a program's code
+ends less than about 2 KiB before a 64 KiB boundary, there is no room
+for the module information vita-elf-create adds, and it crashes. Any
+change in code size moves the boundary; linking with
+`-Wl,--gc-sections` is the quickest. Add
 `-DVGX_BUILD_EXAMPLES=OFF` to build the library alone. Headers are in
 `include/`: `vgx.h`, `vgx2d.h`, `vgx_math.h`.
 
-The shader tools build with plain CMake and any C99 compiler, no VitaSDK
-needed:
+The shader tools build with plain CMake and any C99 compiler (GCC, Clang
+or Visual Studio), no VitaSDK needed. Each release also has them ready
+built for Windows. To build them:
 
 ```sh
 cmake -S tools/gxptool -B build-gxptool && cmake --build build-gxptool
@@ -89,8 +114,8 @@ No Vita needed. Each runs with `ctest`:
 | Suite | Tests | What it checks |
 |---|---|---|
 | `tools/gxptool` | 70 | assembling, disassembling and evaluating shaders |
-| `tools/vcg` | 277 | compiling, comparing with Sony output, running shaders |
-| `tests/host` | 5 | the draw path, vgx2d and test packs against a stand-in GXM |
+| `tools/vcg` | 281 | compiling, comparing with Sony output, running shaders |
+| `tests/host` | 6 | the draw path, batching, vgx2d and test packs against a stand-in GXM |
 
 ```sh
 cmake -S tests/host -B build-host -DVITASDK=$VITASDK
@@ -107,7 +132,7 @@ A frame with 2D on it:
 
 int main(void)
 {
-	vgxInit(NULL);
+	vgxInit(NULL);   /* shows the Vita GX splash first, about 3 s */
 	vgx2dInit();
 	vgxRenderTargetSetClear(vgxGetScreen(), VGX_CLEAR_ALL, 0x102040FF, 1.0f);
 
@@ -149,6 +174,29 @@ vgxBindVertexBuffer(0, v);
 vgxSetBlendMode(VGX_BLEND_ALPHA);
 vgxDrawArrays(SCE_GXM_PRIMITIVE_TRIANGLE_STRIP, 0, 4);
 ```
+
+`vgxInit` starts with the Vita GX logo in 3D for about 3 seconds, so
+every game links `SceCtrl_stub` (for the skip buttons). To leave the
+splash out, or to show it your own way:
+
+```c
+#include <vgx_splash.h>
+
+vgxInitParams ip;
+vgxInitParamsDefault(&ip);
+ip.noSplash = 1;                /* no splash from vgxInit */
+vgxInit(&ip);
+
+vgxSplashParams sp;             /* optional: play it yourself */
+vgxSplashParamsDefault(&sp);
+sp.style = VGX_SPLASH_SETTLE;
+vgxSplashRun(&sp);
+```
+
+`vgxSplashParams` sets the length, the style (`VGX_SPLASH_SPIN`, the default,
+keeps turning; `VGX_SPLASH_SETTLE` spins in and stops facing you), the skip buttons,
+the background colour and a per-frame callback for loading work. The
+mesh is made offline from the logo by `tools/splash/logo2mesh.py`.
 
 More: render to texture, maths and each API in detail are in
 `docs/details.md`. Working programs are in `examples/`.

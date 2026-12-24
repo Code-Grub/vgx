@@ -55,4 +55,8 @@ extern StandinCalls g;
 
 void standins_reset_counts(void);
 
+/* Called by the stand-in sceGxmDraw after it has recorded the draw. */
+extern void (*standin_draw_hook)(SceGxmPrimitiveType prim, SceGxmIndexFormat format,
+                                 const void *indices, unsigned int count);
+
 #endif

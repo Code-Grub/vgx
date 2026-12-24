@@ -3,6 +3,7 @@
  * Copyright (c) 2026 the vgx contributors. zlib license, see LICENSE.
  */
 #include <stddef.h>
+#include <stdio.h>
 #include <string.h>
 #include <psp2/gxm.h>
 #include "vgx.h"
@@ -20,6 +21,31 @@ static vgxTexture g_tex;
 static vgxBuffer g_cubeVerts, g_cubeIdx, g_spriteIdx;
 static SpriteVertex *g_mapped;
 static unsigned int g_ringScale = 1;
+
+/* Memory placement to time (relay runs): ux0:data/vgx/vgxbench_opts.txt
+ * with lines "rings vram", "frame vram" and/or "data vram" (texture and
+ * static buffers, where vitaGL puts GL_STATIC_DRAW buffers and textures).
+ * Missing file: defaults (all RAM). On hardware every placement timed the
+ * same, within 1%. */
+static vgxMemType g_ringMem = VGX_MEM_RAM, g_frameMem = VGX_MEM_RAM, g_dataMem = VGX_MEM_RAM;
+
+static void read_opts(void)
+{
+	FILE *f = fopen("ux0:data/vgx/vgxbench_opts.txt", "r");
+	if (!f)
+		return;
+	char key[16], val[16];
+	while (fscanf(f, "%15s %15s", key, val) == 2) {
+		vgxMemType m = strcmp(val, "vram") == 0 ? VGX_MEM_VRAM : VGX_MEM_RAM;
+		if (strcmp(key, "rings") == 0)
+			g_ringMem = m;
+		else if (strcmp(key, "frame") == 0)
+			g_frameMem = m;
+		else if (strcmp(key, "data") == 0)
+			g_dataMem = m;
+	}
+	fclose(f);
+}
 
 static void log_err(const char *what, int err)
 {
@@ -39,7 +65,13 @@ int be_init(void)
 		p.fragmentRingSize = g_ringScale * SCE_GXM_DEFAULT_FRAGMENT_RING_BUFFER_SIZE;
 		p.fragmentUsseRingSize = g_ringScale * SCE_GXM_DEFAULT_FRAGMENT_USSE_RING_BUFFER_SIZE;
 	}
-	vgxTestLog("vgx: init, ring buffers x%u", g_ringScale);
+	read_opts();
+	p.ringMemory = g_ringMem;
+	p.frameMemory = g_frameMem;
+	vgxTestLog("vgx: init, ring buffers x%u, rings in %s, frame memory in %s, data in %s", g_ringScale,
+	           g_ringMem == VGX_MEM_VRAM ? "VRAM" : "RAM", g_frameMem == VGX_MEM_VRAM ? "VRAM" : "RAM",
+	           g_dataMem == VGX_MEM_VRAM ? "VRAM" : "RAM");
+	p.noSplash = 1; /* test pack: no start-up splash */
 	int err = vgxInit(&p);
 	if (err < 0) { log_err("vgxInit", err); return err; }
 	vgxSetVsync(0);
@@ -74,17 +106,18 @@ int be_init(void)
 	g_meshUnit = vgxProgramGetSampler(&g_mesh, "uTex");
 	if (g_spriteUnit < 0 || g_meshUnit < 0) { log_err("sampler lookup", -1); return -1; }
 
-	/* Linear layout in RAM: the closest match to what vitaGL makes from
-	 * glTexImage2D, so the GPU reads the texture the same way in both. */
+	/* Linear layout, the same as vitaGL makes from glTexImage2D, so the GPU
+	 * reads the texture the same way in both. vitaGL keeps it in VRAM; RAM
+	 * here by default ("data vram" above to match), which timed the same. */
 	err = vgxTextureInit(&g_tex, BENCH_TEX_SIZE, BENCH_TEX_SIZE,
-	                     SCE_GXM_TEXTURE_FORMAT_U8U8U8U8_ABGR, VGX_TEX_LINEAR, VGX_MEM_RAM);
+	                     SCE_GXM_TEXTURE_FORMAT_U8U8U8U8_ABGR, VGX_TEX_LINEAR, g_dataMem);
 	if (err < 0) { log_err("texture", err); return err; }
 	vgxTextureUpload(&g_tex, bench_texels, 0);
 	vgxTextureSetFilter(&g_tex, SCE_GXM_TEXTURE_FILTER_LINEAR, SCE_GXM_TEXTURE_FILTER_LINEAR);
 
-	if ((err = vgxBufferInit(&g_cubeVerts, VGX_MEM_RAM, sizeof(bench_cube_vertices), bench_cube_vertices)) < 0 ||
-	    (err = vgxBufferInit(&g_cubeIdx, VGX_MEM_RAM, sizeof(bench_cube_indices), bench_cube_indices)) < 0 ||
-	    (err = vgxBufferInit(&g_spriteIdx, VGX_MEM_RAM, sizeof(bench_sprite_indices), bench_sprite_indices)) < 0) {
+	if ((err = vgxBufferInit(&g_cubeVerts, g_dataMem, sizeof(bench_cube_vertices), bench_cube_vertices)) < 0 ||
+	    (err = vgxBufferInit(&g_cubeIdx, g_dataMem, sizeof(bench_cube_indices), bench_cube_indices)) < 0 ||
+	    (err = vgxBufferInit(&g_spriteIdx, g_dataMem, sizeof(bench_sprite_indices), bench_sprite_indices)) < 0) {
 		log_err("buffers", err);
 		return err;
 	}

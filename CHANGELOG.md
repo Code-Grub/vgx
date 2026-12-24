@@ -1,9 +1,10 @@
 # Changelog
 
-## 0.1.0 (not released yet)
+## 0.1.0
 
 The first public version. Every item below passed on a PS Vita
-(firmware 3.65); `docs/hardware-results.md` has the runs.
+(firmware 3.65); `docs/hardware-results.md` has the runs. The whole
+release build passed once more in run 33.
 
 ### Library (`libvgx.a`)
 
@@ -25,8 +26,35 @@ The first public version. Every item below passed on a PS Vita
   8x16 font.
 - vgx_math: vectors, matrices and quaternions with NEON and C versions;
   each function uses whichever measured faster on the Vita.
+- Start-up splash (`vgx_splash.h`), shown by `vgxInit` unless
+  `vgxInitParams.noSplash` is set: the Vita GX logo extruded
+  into 3D (`tools/splash/logo2mesh.py`), lit per pixel by vcg-built
+  shaders, spin or settle style, skippable, with a per-frame callback,
+  anti-aliased (drawn at 2x and filtered down), about 21 KiB. The
+  controller's sampling mode is put back when it ends. Test app `vgx_splash.vpk`
+  (VGXL00001). Passed 5 of 5 on the Vita (Dec 23).
 - `vgx_test.h`: a small harness the test apps use to log, take
   screenshots and report results.
+
+### Speed
+
+- `vgxSetBatching` (off by default): small triangle draws (lists, strips,
+  fans) with nothing changed in between become one GPU draw (run 26: 28
+  to 42% less CPU per frame where draws join). After 8 draws that went out
+  alone it backs off, so it costs within 1% where nothing joins. Limits:
+  `vgxSetBatchLimits`.
+- `vgxSetUniformSkip` (on by default): a draw with the same program as
+  the one before and no new uniform values reuses the last upload. Run 26:
+  12 to 21% less CPU per frame when values repeat, within 1% when they
+  change every draw.
+- Profiler (CMake option `VGX_PROFILE`, off by default): `vgxProfileGet`
+  and an on-screen overlay (`vgxProfileShowOverlay`) with frame time, GPU
+  wait, draw calls against GPU draws, and uniform uploads.
+- `vgxInitParams.ringMemory` and `frameMemory`: put the GPU ring buffers
+  and per-frame memory in RAM (default) or VRAM. Runs 28 to 30: the same
+  speed either way in every bench scene.
+- State calls that set what is already set (same program, texture, blend,
+  depth, cull) no longer count as a change.
 
 ### Tools
 
@@ -38,12 +66,16 @@ The first public version. Every item below passed on a PS Vita
   comparisons, `if`/`else`, unrolled loops, `discard`, texture reads at
   computed coordinates and the common maths built-ins.
 - fontgen: BDF to C table for vgx2d fonts.
+- gxptool and vcg read shader sources with Windows (CR LF) or Unix line
+  endings, and build with GCC, Clang or Visual Studio. Windows builds come
+  with each release.
 
 ### Examples and test packs
 
 - Cube demo, bench (vgx and an optional vitaGL build for comparison), and
   self-checking test packs for shaders, stage 2, render to texture, vcg
-  fragment, vcg vertex, vcg control flow, vgx2d and maths.
+  fragment, vcg vertex, vcg control flow, vgx2d, maths, the speed
+  features (with and without the profiler) and the splash.
 
 ### Known gaps
 

@@ -193,6 +193,13 @@ static char *load_file(const char *path)
 		return NULL;
 	}
 	fclose(f);
+	b[n] = 0;
+	/* Drop the CR of each CR LF, for files saved on Windows. */
+	char *d = b;
+	for (const char *r = b; *r; r++)
+		if (!(r[0] == '\r' && r[1] == '\n'))
+			*d++ = *r;
+	*d = 0;
 	return b;
 }
 

@@ -11,6 +11,8 @@
 #include <psp2/kernel/sysmem.h>
 #include <psp2/kernel/threadmgr.h>
 #include "vgx_internal.h"
+#include "vgx_splash.h"
+#include "vgx_profile_internal.h"
 
 static void free_target(vgxRenderTarget *t);
 
@@ -122,11 +124,11 @@ static int init_context(const vgxInitParams *p)
 	unsigned int fragmentSize = p->fragmentRingSize ? p->fragmentRingSize : SCE_GXM_DEFAULT_FRAGMENT_RING_BUFFER_SIZE;
 	unsigned int usseSize = p->fragmentUsseRingSize ? p->fragmentUsseRingSize : SCE_GXM_DEFAULT_FRAGMENT_USSE_RING_BUFFER_SIZE;
 
-	s.vdmRingBuffer = vgxi_AllocMapped(VGX_MEM_RAM,
+	s.vdmRingBuffer = vgxi_AllocMapped(p->ringMemory,
 		vdmSize, SCE_GXM_MEMORY_ATTRIB_READ);
-	s.vertexRingBuffer = vgxi_AllocMapped(VGX_MEM_RAM,
+	s.vertexRingBuffer = vgxi_AllocMapped(p->ringMemory,
 		vertexSize, SCE_GXM_MEMORY_ATTRIB_READ);
-	s.fragmentRingBuffer = vgxi_AllocMapped(VGX_MEM_RAM,
+	s.fragmentRingBuffer = vgxi_AllocMapped(p->ringMemory,
 		fragmentSize, SCE_GXM_MEMORY_ATTRIB_READ);
 
 	unsigned int fragmentUsseOffset = 0;
@@ -338,11 +340,11 @@ static int init_clear(void)
 	return 0;
 }
 
-static int init_frame_mem(size_t size)
+static int init_frame_mem(size_t size, vgxMemType type)
 {
 	s.frameMemSize = VGX_ALIGN(size, 4096);
 	for (unsigned int i = 0; i < VGX_FRAME_SLOTS; i++) {
-		s.frameMem[i] = vgxi_AllocMapped(VGX_MEM_RAM, s.frameMemSize,
+		s.frameMem[i] = vgxi_AllocMapped(type, s.frameMemSize,
 			SCE_GXM_MEMORY_ATTRIB_READ);
 		if (!s.frameMem[i])
 			return SCE_GXM_ERROR_OUT_OF_MEMORY;
@@ -400,10 +402,18 @@ int vgxInit(const vgxInitParams *params)
 	    (err = init_screen()) < 0 ||
 	    (err = init_patcher(&p)) < 0 ||
 	    (err = init_clear()) < 0 ||
-	    (err = init_frame_mem(p.frameMemSize)) < 0 ||
+	    (err = init_frame_mem(p.frameMemSize, p.frameMemory)) < 0 ||
 	    (err = vgxi_DrawInit()) < 0) {
 		vgxFini();
 		return err;
+	}
+
+	if (!p.noSplash) {
+		/* A splash that fails shows nothing; the game carries on. */
+		vgxSplashRun(NULL);
+		vgxRenderTargetSetClear(vgxGetScreen(), VGX_CLEAR_ALL, 0x000000FF, 1.0f);
+		/* The game's frames count from 0, as without the splash. */
+		s.frameCount = 0;
 	}
 
 	return 0;
@@ -411,8 +421,11 @@ int vgxInit(const vgxInitParams *params)
 
 void vgxFinish(void)
 {
-	if (s.context)
+	if (s.context) {
+		/* A held draw belongs before the wait. */
+		vgxi_FlushHeldDraw();
 		sceGxmFinish(s.context);
+	}
 }
 
 void vgxFini(void)
@@ -420,6 +433,9 @@ void vgxFini(void)
 	if (!s.initialized)
 		return;
 
+#ifdef VGX_PROFILE
+	vgxi_ProfFini();
+#endif
 	vgxFinish();
 	sceGxmDisplayQueueFinish();
 
@@ -724,7 +740,13 @@ int vgxFrameBegin(void)
 	if (!s.initialized || s.inFrame)
 		return -1;
 	s.frameSlot = s.frameIndex++ % VGX_FRAME_SLOTS;
+#ifdef VGX_PROFILE
+	uint64_t before = vgxi_ProfNow();
 	wait_scene(s.slotSerial[s.frameSlot]);
+	vgxi_ProfFrameBegin(before, vgxi_ProfNow());
+#else
+	wait_scene(s.slotSerial[s.frameSlot]);
+#endif
 	s.slotSerial[s.frameSlot] = 0;
 	s.frameMemUsed = 0;
 	s.inFrame = 1;
@@ -847,6 +869,9 @@ void vgxFrameEnd(void)
 {
 	if (!s.inFrame)
 		return;
+#ifdef VGX_PROFILE
+	vgxi_ProfFrameEnd(s.drawTarget && s.drawTarget->isDisplay, (unsigned int)s.frameMemUsed);
+#endif
 	end_scene();
 	s.inFrame = 0;
 }

@@ -23,6 +23,7 @@
 #include <psp2/kernel/clib.h>
 #include "vgx_internal.h"
 #include "vgx2d.h"
+#include "vgx_profile_internal.h"
 
 extern const unsigned char vgx2d_v_gxp[];
 extern const unsigned char vgx2d_f_gxp[];
@@ -164,6 +165,8 @@ static int start_batch(void)
 	if (!b.customProj && (t != b.projTarget || t->width != b.projW || t->height != b.projH))
 		set_projection_pixels(t);
 
+	/* A held vgx draw goes first, and its memory with it. */
+	vgxi_FlushPending();
 	size_t avail;
 	void *p = vgxi_FrameReserve(16, &avail);
 	size_t cap = avail / QUAD_BYTES;
@@ -686,3 +689,64 @@ void vgx2dResetStats(void)
 {
 	memset(&b.stats, 0, sizeof(b.stats));
 }
+
+#ifdef VGX_PROFILE
+/* ------------------------------------------------------------------ */
+/* Profiler overlay                                                    */
+/* ------------------------------------------------------------------ */
+
+static int overlayStarted; /* vgx2d was set up for the overlay alone */
+
+void vgxi_2dDrawOverlay(const char *const *lines, unsigned int count)
+{
+	if (!b.ready) {
+		if (vgx2dInit() < 0)
+			return;
+		overlayStarted = 1;
+	}
+	vgx2dFlush();
+
+	/* vgx2d's settings and stats stay as the game left them. */
+	vgxBlendMode blend = b.blend;
+	int customProj = b.customProj;
+	float proj[16];
+	const float *cpu = (const float *)b.prog.uniforms[VGX_STAGE_VERTEX];
+	if (customProj && b.proj.words >= 16)
+		memcpy(proj, cpu + b.proj.word, sizeof(proj));
+	vgx2dStats stats = b.stats;
+
+	b.blend = VGX_BLEND_ALPHA;
+	b.stateValid = 0;
+	b.customProj = 0;
+	b.projTarget = NULL;
+
+	unsigned int width = 0;
+	for (unsigned int i = 0; i < count; i++) {
+		unsigned int n = (unsigned int)strlen(lines[i]);
+		if (n > width)
+			width = n;
+	}
+	float lh = (float)b.font.lineHeight;
+	vgx2dDrawRect(4.0f, 4.0f, (float)(width * b.font.advance) + 12.0f, lh * (float)count + 8.0f,
+	              0x000000B0);
+	for (unsigned int i = 0; i < count; i++)
+		vgx2dDrawText(NULL, 10.0f, 8.0f + lh * (float)i, 1.0f, 0xFFFFFFFF, lines[i]);
+	vgx2dFlush();
+
+	b.blend = blend;
+	b.stateValid = 0;
+	if (customProj) {
+		if (b.proj.words >= 16)
+			vgxProgramSetUniformF(&b.prog, b.proj, 0, 16, proj);
+		b.customProj = 1;
+	}
+	b.stats = stats;
+}
+
+void vgxi_2dOverlayFini(void)
+{
+	if (overlayStarted)
+		vgx2dFini();
+	overlayStarted = 0;
+}
+#endif

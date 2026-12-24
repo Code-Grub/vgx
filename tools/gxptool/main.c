@@ -61,6 +61,27 @@ static uint8_t *load(const char *path, size_t *len)
 	return b;
 }
 
+/* Shader sources saved on Windows end their lines with CR LF: drop the CR
+ * of each pair so the text reads the same as with LF alone. */
+static void strip_cr(char *s, size_t *len)
+{
+	char *d = s;
+	for (const char *r = s; *r; r++)
+		if (!(r[0] == '\r' && r[1] == '\n'))
+			*d++ = *r;
+	*d = 0;
+	if (len)
+		*len = (size_t)(d - s);
+}
+
+static char *load_text(const char *path, size_t *len)
+{
+	char *t = (char *)load(path, len);
+	if (t)
+		strip_cr(t, len);
+	return t;
+}
+
 static int save(const char *path, const uint8_t *b, size_t n)
 {
 	FILE *f = fopen(path, "wb");
@@ -218,7 +239,7 @@ static int sched_ok(const char *in, const uint8_t *bin, size_t len)
 static int assemble(const char *in, const char *outpath)
 {
 	size_t len, outlen;
-	char *text = (char *)load(in, &len);
+	char *text = load_text(in, &len);
 	uint8_t *out;
 	char err[256];
 	gxp_program p;
@@ -304,7 +325,7 @@ static int textcheck(const char *path)
 static int expand(const char *in)
 {
 	size_t len;
-	char *text = (char *)load(in, &len), *full, err[300];
+	char *text = load_text(in, &len), *full, err[300];
 	if (!text)
 		return 1;
 	if (!gxs_is_short(text)) {
@@ -398,7 +419,7 @@ static int field_diff(const gxp_program *a, const gxp_program *b)
 static int shortcheck_one(const char *src, const char *ref)
 {
 	size_t sl, rl, ol;
-	char *text = (char *)load(src, &sl), err[300];
+	char *text = load_text(src, &sl), err[300];
 	uint8_t *rb = load(ref, &rl), *out;
 	if (!text || !rb) {
 		free(text);
@@ -490,6 +511,7 @@ static ev_prog *ev_open(const char *path, char *err, size_t errlen)
 	}
 	if (gxs_is_short((const char *)buf)) { /* short form: assemble it first */
 		uint8_t *bin;
+		strip_cr((char *)buf, &len);
 		if (gxs_assemble((const char *)buf, &bin, &len, err, errlen)) {
 			free(buf);
 			return NULL;

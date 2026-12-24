@@ -172,6 +172,12 @@ vgx. Its binary is not distributed: it links vitaGL (LGPL-3.0) and
 vitaGL's helper libraries statically, so build it yourself if you want
 to run the comparison.
 
+The optional splash screen (`vgx_splash.h`) takes its idea from vitaGL's
+boot splash (an extruded logo turning on a dark background, fading in and
+out, with sharp highlights). vgx's mesh, shaders, timing and code were
+made for vgx from the Vita GX logo; nothing from vitaGL's splash was
+copied.
+
 Source: https://github.com/Rinnegatamante/vitaGL (Rinnegatamante)
 
 ## vgx_math

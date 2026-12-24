@@ -29,6 +29,9 @@ typedef struct {
 
 /* Report an error at a source position and abandon the compile (longjmp to
  * the vcg_compile caller). */
+#ifdef _MSC_VER
+__declspec(noreturn)
+#endif
 void vcg_error(vcg_loc at, const char *fmt, ...)
 #ifdef __GNUC__
 	__attribute__((noreturn, format(printf, 2, 3)))

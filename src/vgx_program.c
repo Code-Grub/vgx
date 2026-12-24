@@ -147,6 +147,7 @@ int vgxProgramInit(vgxProgram *prog, const SceGxmProgram *vertex,
 	memset(streams, 0, sizeof(streams));
 	for (unsigned int i = 0; i < layout->streamCount; i++) {
 		streams[i].stride = layout->strides[i];
+		prog->strides[i] = layout->strides[i];
 		streams[i].indexSource = layout->index32 ? SCE_GXM_INDEX_SOURCE_INDEX_32BIT
 		                                         : SCE_GXM_INDEX_SOURCE_INDEX_16BIT;
 	}
@@ -307,6 +308,14 @@ int vgxProgramGetUniform(const vgxProgram *prog, vgxStage stage,
 	return 0;
 }
 
+/* Set while batching or uniform skip is on (vgx_draw.c). */
+static int track_uniforms;
+
+void vgxi_TrackUniforms(int on)
+{
+	track_uniforms = on;
+}
+
 void vgxProgramSetUniformF(vgxProgram *prog, vgxUniform u, unsigned int offset,
                            unsigned int count, const float *values)
 {
@@ -315,10 +324,30 @@ void vgxProgramSetUniformF(vgxProgram *prog, vgxUniform u, unsigned int offset,
 	void *copy = prog->uniforms[u.stage];
 	if (!copy)
 		return;
-	if (u.words && offset <= u.words && count <= u.words - offset)
-		memcpy((float *)copy + u.word + offset, values, count * sizeof(float));
-	else
+	if (u.words && offset <= u.words && count <= u.words - offset) {
+		float *dst = (float *)copy + u.word + offset;
+		if (track_uniforms) {
+			/* Compare and copy in one pass, word by word (bitwise, like
+			 * memcmp), so tracking costs about what the copy did. The same
+			 * value again changes nothing for later draws. */
+			uint32_t diff = 0;
+			for (unsigned int i = 0; i < count; i++) {
+				uint32_t a, b;
+				memcpy(&a, dst + i, 4);
+				memcpy(&b, values + i, 4);
+				diff |= a ^ b;
+				memcpy(dst + i, &b, 4);
+			}
+			if (diff)
+				vgxi_UniformChanged(prog, u.stage);
+			return;
+		}
+		memcpy(dst, values, count * sizeof(float));
+	} else {
+		if (track_uniforms)
+			vgxi_UniformChanged(prog, u.stage);
 		sceGxmSetUniformDataF(copy, u.param, offset, count, values);
+	}
 }
 
 int vgxProgramSetUniformByName(vgxProgram *prog, vgxStage stage, const char *name,

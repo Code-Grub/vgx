@@ -713,7 +713,10 @@ int main(void)
 	results_line("vgx vcg vertex tests, %d tests, %s launch", TEST_COUNT, relay ? "relay" : "normal");
 
 	int failed = TEST_COUNT;
-	int err = vgxInit(NULL);
+	vgxInitParams initParams;
+	vgxInitParamsDefault(&initParams);
+	initParams.noSplash = 1; /* test pack: no start-up splash */
+	int err = vgxInit(&initParams);
 	results_line("vgxInit: 0x%08X", (unsigned int)err);
 	if (err < 0)
 		goto exit;

@@ -1,0 +1,25 @@
+// vgx splash fragment shader (zlib). Lights the extruded logo: a warm key
+// light from the upper left, a cool fill from the right, a tight specular
+// glint from each, and a blue rim on the edges. uFade.x runs 0 to 1 and
+// blends the result in from uBackground.
+static const float3 kKeyDir  = float3(-0.2857, 0.4286, 0.8571);  // normalize(-1, 1.5, 3)
+static const float3 kFillDir = float3(0.8165, -0.4082, 0.4082);  // normalize(2, -1, 1)
+
+float4 main(float4 vNormal : TEXCOORD0, float4 vView : TEXCOORD1,
+            float4 vColor : COLOR, uniform float4 uFade, uniform float4 uBackground) : COLOR
+{
+	float3 N = normalize(vNormal.xyz);
+	float3 V = normalize(-vView.xyz);
+	float key = max(dot(N, kKeyDir), 0.0);
+	float fill = max(dot(N, kFillDir), 0.0);
+	float3 Hk = normalize(kKeyDir + V);
+	float3 Hf = normalize(kFillDir + V);
+	float sk = pow(max(dot(N, Hk), 0.0001), 90.0);
+	float sf = pow(max(dot(N, Hf), 0.0001), 24.0);
+	float rim = 1.0 - max(dot(N, V), 0.0);
+	rim = rim * rim * rim;
+	float3 c = vColor.rgb * (0.22 + key * float3(0.82, 0.80, 0.76) + fill * float3(0.25, 0.32, 0.45));
+	c = c + sk * float3(0.95, 0.95, 0.90) + sf * float3(0.35, 0.55, 0.90) + rim * float3(0.10, 0.35, 0.90);
+	c = lerp(uBackground.rgb, c, uFade.x);
+	return float4(c, 1.0);
+}

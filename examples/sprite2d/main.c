@@ -1000,6 +1000,7 @@ int main(void)
 	/* The result screen draws every tile in one frame: about 16,000 quads,
 	 * 1.3 MB of vertices. */
 	p.frameMemSize = 4 * 1024 * 1024;
+	p.noSplash = 1; /* test pack: no start-up splash */
 	int err = vgxInit(&p);
 	results_line("vgxInit: 0x%08X", (unsigned int)err);
 	if (err < 0)
