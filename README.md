@@ -199,7 +199,8 @@ the background colour and a per-frame callback for loading work. The
 mesh is made offline from the logo by `tools/splash/logo2mesh.py`.
 
 More: render to texture, maths and each API in detail are in
-`docs/details.md`. Working programs are in `examples/`.
+`docs/details.md`. Working programs are in `examples/`. Moving a game
+from vitaGL: `docs/porting.md`.
 
 ## Shaders with vcg
 
@@ -256,7 +257,8 @@ hand in gxptool's short form: `tools/gxptool/README.md`.
   sub-allocator yet). Scissor snaps to a 32 px grid, as GXM's region clip
   does.
 - **Porting:** no existing vitaGL homebrew has been ported yet. The bench
-  in `examples/bench` is written the way a typical vitaGL app is.
+  in `examples/bench` is written the way a typical vitaGL app is, and
+  `docs/porting.md` maps vitaGL calls to vgx calls.
 
 ## Project layout
 
@@ -269,7 +271,7 @@ hand in gxptool's short form: `tools/gxptool/README.md`.
 | `tools/vcg/` | Cg-subset shader compiler |
 | `tools/fontgen/` | turns a BDF font into the built-in font table |
 | `tests/host/` | tests that run on your PC |
-| `docs/` | details, testing guide, hardware results, design notes |
+| `docs/` | details, porting guide, testing guide, hardware results, design notes |
 | `research/` | notes on the GXP format and the shader language plan |
 
 ## Credits and licenses
