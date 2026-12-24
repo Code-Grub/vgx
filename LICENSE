@@ -16,5 +16,9 @@ freely, subject to the following restrictions:
    misrepresented as being the original software.
 3. This notice may not be removed or altered from any source distribution.
 
-The precompiled shaders in shaders/ and examples/cube/shaders/ come from
-vita2d and are under the MIT license. See CREDITS.md.
+This license covers vgx's code and its built-in shaders (shaders/*.cg and
+the .gxp files tools/vcg compiles from them). Other permissive licenses
+apply to: the vgx2d default font table, src/vgx_font8x16.c (Spleen,
+BSD 2-Clause), and some example and test shaders taken or derived from
+other projects (vita2d, MIT; ClassiCube, BSD 3-Clause; and others).
+CREDITS.md lists each such file with its license text.

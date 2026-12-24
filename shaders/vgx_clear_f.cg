@@ -1,0 +1,5 @@
+// vgx clear pass fragment shader (zlib): every pixel takes the clear colour.
+float4 main(uniform float4 uClearColor) : COLOR
+{
+	return uClearColor;
+}

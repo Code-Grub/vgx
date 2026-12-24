@@ -4,14 +4,18 @@
 
 These files are the compiled shader blobs from vita2d, taken from
 `libvita2d/shader/compiled/*.o` and stripped to raw `.gxp` with
-`arm-vita-eabi-objcopy -O binary -j .data`:
+`arm-vita-eabi-objcopy -O binary -j .data`. None of them is built into
+the library: they are used by examples and tests only.
 
-- `shaders/clear_v.gxp`, `shaders/clear_f.gxp` (built-in clear pass)
 - `examples/cube/shaders/color_v.gxp`, `examples/cube/shaders/color_f.gxp` (cube demo)
-- `tools/gxptool/testdata/vita2d/texture_v.gxp`, `texture_f.gxp`, `texture_tint_f.gxp`
-  (test files for gxptool, extracted the same way with a small ELF reader;
-  `texture_v`, `texture_tint_f`, `color_v` and `color_f` are also the shaders of
-  the stage 2 test pack, `examples/stage2`)
+- `examples/cube/shaders/color_swap_f.gxasm` and `color_swap_f.gxp`: `color_f`
+  disassembled by gxptool with red and blue swapped (a derivative, MIT)
+- `tools/gxptool/testdata/vita2d/clear_v.gxp`, `clear_f.gxp`, `texture_v.gxp`,
+  `texture_f.gxp`, `texture_tint_f.gxp` (test files for gxptool, extracted the
+  same way with a small ELF reader; `texture_v`, `texture_tint_f`, `color_v`
+  and `color_f` are also the shaders of the stage 2 test pack,
+  `examples/stage2`). The clear pair was the library's clear pass during
+  development; vgx 0.1.0 builds its own (`shaders/vgx_clear_*.cg`, zlib).
 
 The GXM bring-up order in `src/vgx_core.c` follows the same sample flow that
 vita2d uses. No vita2d source code was copied.
@@ -158,6 +162,16 @@ shaders start from vita2d's `color_f` header (MIT, Sergi Granell).
 Test 9's test line is ClassiCube's alpha test instruction (BSD 3-clause).
 `t_kill_f.gxasm` (test 16) is ClassiCube's `colored_alpha_none_f` (BSD
 3-clause, UnknownShadow200) with a predicated color write added.
+
+## vcg control flow pack
+
+Three files in `examples/vcgflow/shaders/` derive from ClassiCube's
+`textured_alpha_none_f.gxp` (BSD 3-clause, UnknownShadow200; license
+text in `tools/gxptool/testdata/classicube/`): `cc_alpha_f.cg` rewrites
+it as Cg, and `probes/p_sony_ctl2_f.gxasm` and `probes/p_sony_ctl6_f.gxasm`
+(with the `.gxp` files assembled from them) are hand edits of its
+disassembly. "Sony" in their names refers to the layout Sony's compiler
+gave ClassiCube's shader; no Sony file is included.
 
 ## vitaGL (LGPL-3.0), comparison build only
 

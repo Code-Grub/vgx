@@ -7,9 +7,9 @@ A thin C graphics library for the PS Vita that talks to GXM directly, in the
 spirit of Citro3D on the 3DS. The goal is a native API that homebrew ports
 can use in place of vitaGL. The name reads as "Vita GX", after GXM.
 
-License: zlib (see `LICENSE`). Bundled precompiled shaders are from vita2d
-(MIT) and the default 2D font is Spleen 8x16 (BSD 2-Clause), see
-`CREDITS.md`.
+License: zlib (see `LICENSE`), the library's built-in shaders included.
+The default 2D font is Spleen 8x16 (BSD 2-Clause), and some examples and
+tests use shaders from vita2d (MIT) and other projects; see `CREDITS.md`.
 
 ## 2D API (vgx2d, passed on hardware in run 17)
 
@@ -198,7 +198,8 @@ Not yet (stage 3 and later):
 
 vgx works with precompiled `.gxp` blobs, so apps need nothing extra on the
 Vita. `tools/vcg` (below) is an open offline compiler in progress; until it
-has passed on hardware, the shipped examples use vita2d's compiled shaders. Runtime compiling
+has passed on hardware, the early examples use vita2d's compiled shaders (the library's own
+shaders are all built by vcg). Runtime compiling
 (vitashark plus `libshacccg.suprx` that you extract from your own console)
 can be added later as an option. Sony files are never shipped.
 

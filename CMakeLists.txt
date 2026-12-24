@@ -17,8 +17,8 @@ option(VGX_PROFILE "Build the profiler into vgx" OFF)
 
 include(cmake/EmbedBinary.cmake)
 
-embed_binary(${CMAKE_CURRENT_SOURCE_DIR}/shaders/clear_v.gxp vgx_clear_v_gxp ${CMAKE_CURRENT_BINARY_DIR}/clear_v_gxp.c)
-embed_binary(${CMAKE_CURRENT_SOURCE_DIR}/shaders/clear_f.gxp vgx_clear_f_gxp ${CMAKE_CURRENT_BINARY_DIR}/clear_f_gxp.c)
+embed_binary(${CMAKE_CURRENT_SOURCE_DIR}/shaders/vgx_clear_v.gxp vgx_clear_v_gxp ${CMAKE_CURRENT_BINARY_DIR}/vgx_clear_v_gxp.c)
+embed_binary(${CMAKE_CURRENT_SOURCE_DIR}/shaders/vgx_clear_f.gxp vgx_clear_f_gxp ${CMAKE_CURRENT_BINARY_DIR}/vgx_clear_f_gxp.c)
 # vgx2d's shaders, built from shaders/vgx2d_*.cg by tools/vcg.
 embed_binary(${CMAKE_CURRENT_SOURCE_DIR}/shaders/vgx2d_v.gxp vgx2d_v_gxp ${CMAKE_CURRENT_BINARY_DIR}/vgx2d_v_gxp.c)
 embed_binary(${CMAKE_CURRENT_SOURCE_DIR}/shaders/vgx2d_f.gxp vgx2d_f_gxp ${CMAKE_CURRENT_BINARY_DIR}/vgx2d_f_gxp.c)
@@ -41,8 +41,8 @@ set(VGX_SOURCES
   src/vgx_math_neon_asm.S
   src/vgx_splash.c
   src/vgx_splash_pose.c
-  ${CMAKE_CURRENT_BINARY_DIR}/clear_v_gxp.c
-  ${CMAKE_CURRENT_BINARY_DIR}/clear_f_gxp.c
+  ${CMAKE_CURRENT_BINARY_DIR}/vgx_clear_v_gxp.c
+  ${CMAKE_CURRENT_BINARY_DIR}/vgx_clear_f_gxp.c
   ${CMAKE_CURRENT_BINARY_DIR}/vgx2d_v_gxp.c
   ${CMAKE_CURRENT_BINARY_DIR}/vgx2d_f_gxp.c
   ${CMAKE_CURRENT_BINARY_DIR}/vgx_splash_v_gxp.c

@@ -48,6 +48,10 @@ test means is in `docs/testing.md`.
   bench draws the same pictures as before, and against vitaGL in the same
   session vgx is at most 1.3% slower where the GPU is the limit and 3% to
   50% faster everywhere else, with 23% to 64% less CPU.
+- **vgx's own clear shaders (run 34):** with the clear pass on shaders
+  built by vcg in place of vita2d's, all 13 apps pass again with the same
+  counts, and every screenshot without on-screen timings is byte for
+  byte the same as in run 33.
 - **vgx2d (run 17):** 2,000 sprites drawn one call each cost 1.79 ms of
   CPU a frame, down from 6.85 ms with one draw per sprite. Text costs
   about 0.56 µs a glyph; a rotated sprite about 2.2 µs.

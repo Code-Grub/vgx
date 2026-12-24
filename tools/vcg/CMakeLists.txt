@@ -174,9 +174,9 @@ foreach(src ${BPACK_SRC})
   add_test(NAME beval_${stem} COMMAND vcg ${src} --eval)
 endforeach()
 
-# The library's own shaders (shaders/vgx2d_*.cg, shaders/vgx_splash_*.cg),
+# The library's own shaders (shaders/vgx2d_*.cg, vgx_splash_*.cg, vgx_clear_*.cg),
 # committed as .gxp files and embedded in the library.
-file(GLOB LIB2D_SRC ${ROOT}/shaders/vgx2d_*.cg ${ROOT}/shaders/vgx_splash_*.cg)
+file(GLOB LIB2D_SRC ${ROOT}/shaders/vgx2d_*.cg ${ROOT}/shaders/vgx_splash_*.cg ${ROOT}/shaders/vgx_clear_*.cg)
 foreach(src ${LIB2D_SRC})
   get_filename_component(stem ${src} NAME_WE)
   add_test(NAME lib_${stem} COMMAND vcg ${src} --check ${ROOT}/shaders/${stem}.gxp)

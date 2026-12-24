@@ -15,8 +15,8 @@ endif()
 enable_testing()
 set(GXP_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../..)
 set(VITA2D_SHADERS
-  ${GXP_ROOT}/shaders/clear_v.gxp
-  ${GXP_ROOT}/shaders/clear_f.gxp
+  ${CMAKE_CURRENT_SOURCE_DIR}/testdata/vita2d/clear_v.gxp
+  ${CMAKE_CURRENT_SOURCE_DIR}/testdata/vita2d/clear_f.gxp
   ${GXP_ROOT}/examples/cube/shaders/color_v.gxp
   ${GXP_ROOT}/examples/cube/shaders/color_f.gxp
   ${CMAKE_CURRENT_SOURCE_DIR}/testdata/vita2d/texture_v.gxp
@@ -58,8 +58,8 @@ endforeach()
 # reference file with every byte equal except the two GUIDs (ours are our
 # own hashes); expand and asm must agree.
 set(SHORT_PAIRS
-  ${CMAKE_CURRENT_SOURCE_DIR}/short/clear_v.gxs ${GXP_ROOT}/shaders/clear_v.gxp
-  ${CMAKE_CURRENT_SOURCE_DIR}/short/clear_f.gxs ${GXP_ROOT}/shaders/clear_f.gxp
+  ${CMAKE_CURRENT_SOURCE_DIR}/short/clear_v.gxs ${CMAKE_CURRENT_SOURCE_DIR}/testdata/vita2d/clear_v.gxp
+  ${CMAKE_CURRENT_SOURCE_DIR}/short/clear_f.gxs ${CMAKE_CURRENT_SOURCE_DIR}/testdata/vita2d/clear_f.gxp
   ${CMAKE_CURRENT_SOURCE_DIR}/short/color_v.gxs ${GXP_ROOT}/examples/cube/shaders/color_v.gxp
   ${CMAKE_CURRENT_SOURCE_DIR}/short/color_f.gxs ${GXP_ROOT}/examples/cube/shaders/color_f.gxp
   ${CMAKE_CURRENT_SOURCE_DIR}/short/texture_v.gxs ${CMAKE_CURRENT_SOURCE_DIR}/testdata/vita2d/texture_v.gxp

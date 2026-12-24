@@ -114,7 +114,7 @@ No Vita needed. Each runs with `ctest`:
 | Suite | Tests | What it checks |
 |---|---|---|
 | `tools/gxptool` | 70 | assembling, disassembling and evaluating shaders |
-| `tools/vcg` | 281 | compiling, comparing with Sony output, running shaders |
+| `tools/vcg` | 285 | compiling, comparing with Sony output, running shaders |
 | `tests/host` | 6 | the draw path, batching, vgx2d and test packs against a stand-in GXM |
 
 ```sh
@@ -274,9 +274,12 @@ hand in gxptool's short form: `tools/gxptool/README.md`.
 
 ## Credits and licenses
 
-vgx is zlib licensed (`LICENSE`). It ships vita2d's compiled shaders for
-the clear pass and the cube demo (MIT) and the Spleen 8x16 font (BSD
-2-Clause); apps that link vgx2d carry that font, so include its notice.
+vgx is zlib licensed (`LICENSE`), its built-in shaders included, so a
+game that uses only the core owes no notice. The one exception is
+vgx2d's default font, Spleen 8x16 (BSD 2-Clause): a game that uses vgx2d
+carries it, so include its notice (in `CREDITS.md`). Some examples and
+tests use shaders from vita2d (MIT), ClassiCube (BSD 3-Clause) and other
+projects; they are not part of the library.
 The henkaku wiki's SGX543 page (CC BY) is the basis of gxptool's
 instruction tables. No Sony files, no vitaGL code and no GPL code are in
 this project. Everything else, with full license texts:

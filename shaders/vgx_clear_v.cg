@@ -1,0 +1,6 @@
+// vgx clear pass vertex shader (zlib). A full-screen quad given in clip
+// space; z = 1 puts it at the far plane, as the clear pass always drew it.
+void main(float2 aPosition, out float4 vPosition : POSITION)
+{
+	vPosition = float4(aPosition, 1.0, 1.0);
+}

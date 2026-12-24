@@ -1,4 +1,4 @@
-== shaders/clear_f.gxp
+== tools/gxptool/testdata/vita2d/clear_f.gxp
 GXP fragment program, 244 bytes on disk, size field 0xf4
 Tags: known = confirmed by our round trip or samples, named = Vita3K's name
 (not yet confirmed by us), UNKNOWN = meaning not understood.

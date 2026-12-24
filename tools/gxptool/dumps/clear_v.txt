@@ -1,4 +1,4 @@
-== shaders/clear_v.gxp
+== tools/gxptool/testdata/vita2d/clear_v.gxp
 GXP vertex program, 268 bytes on disk, size field 0x10a
 Tags: known = confirmed by our round trip or samples, named = Vita3K's name
 (not yet confirmed by us), UNKNOWN = meaning not understood.

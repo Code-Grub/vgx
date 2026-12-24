@@ -4,7 +4,13 @@
 
 The first public version. Every item below passed on a PS Vita
 (firmware 3.65); `docs/hardware-results.md` has the runs. The whole
-release build passed once more in run 33.
+release build passed once more in runs 33 and 34.
+
+License: zlib, the library's built-in shaders included (its clear pass
+uses vgx's own shaders, built by vcg), so a game that uses only the core
+owes no notice. vgx2d's default font is Spleen 8x16 (BSD 2-Clause); some
+examples and tests use shaders from vita2d (MIT), ClassiCube (BSD
+3-Clause) and others. `CREDITS.md` lists them with their license texts.
 
 ### Library (`libvgx.a`)
 
